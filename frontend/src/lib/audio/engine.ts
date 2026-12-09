@@ -13,6 +13,7 @@
 
 import {
   DEVICE_SETTLE_MS,
+  NON_RUNNING_GRACE_MS,
   RECOVERY_BACKOFF_MS,
   RESUME_PROBE_MS,
   WATCHDOG_INTERVAL_MS,
@@ -153,7 +154,11 @@ class CalmEngine {
     this.deviceTimer = setTimeout(() => {
       this.deviceTimer = null;
       if (this.wanted.size > 0) {
-        void this.recoverAudio('output device changed', true);
+        // A devicechange can also be emitted when WebKit opens its own stream.
+        // Do NOT force a rebuild here: first probe the existing context, and
+        // only rebuild if it is really dead. Bluetooth sinks would otherwise
+        // be torn down and re-opened repeatedly.
+        void this.recoverAudio('output device changed');
       } else if (this.ctx) {
         this.cancelIdle();
         this.teardownContext();
@@ -169,7 +174,10 @@ class CalmEngine {
       void this.recoverAudio('context closed');
       return;
     }
-    if (isInterruptedState(ctx.state)) void this.recoverAudio(`context ${ctx.state}`);
+    // `suspended`/`interrupted` can be a normal transient while a Bluetooth
+    // sink negotiates. Try to resume; let the watchdog rebuild only after a
+    // longer grace period.
+    if (isInterruptedState(ctx.state)) void this.tryResume(ctx);
   }
 
   private ensure(): AudioContext {
@@ -487,13 +495,14 @@ class CalmEngine {
         warned = true;
         console.warn('[audio] recovering output:', reason);
       }
-      const fresh = this.rebuildContext();
+      this.rebuildContext();
       forceRebuild = false;
-      if (await this.contextAlive(fresh)) {
-        if (this.wanted.size === 0) return;
-        this.startMissingVoices(offsets);
-        return;
-      }
+      // Start the wanted voices immediately. A fresh WebKitGTK context can take
+      // longer than the probe window to advance currentTime on a Bluetooth
+      // sink; gating on contextAlive() here would rebuild forever and leave the
+      // new context silent. The watchdog will retry if the graph is really dead.
+      this.startMissingVoices(offsets);
+      return;
     }
     console.warn('[audio] output still unavailable; watchdog will keep retrying');
   }
@@ -551,7 +560,7 @@ class CalmEngine {
     if (ctx.state !== 'running') {
       if (!this.nonRunningSince) this.nonRunningSince = now;
       void this.tryResume(ctx);
-      if (now - this.nonRunningSince >= 2000) {
+      if (now - this.nonRunningSince >= NON_RUNNING_GRACE_MS) {
         this.nonRunningSince = 0;
         void this.recoverAudio(`context ${ctx.state}`);
       }

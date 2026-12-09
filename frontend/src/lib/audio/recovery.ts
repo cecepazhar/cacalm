@@ -2,9 +2,11 @@
 // Kept free of DOM and Web Audio access so they can be unit-tested without mocks.
 
 /** How long we let currentTime advance before declaring a resumed context dead. */
-export const RESUME_PROBE_MS = 250;
+export const RESUME_PROBE_MS = 1000;
 /** Watchdog cadence while sounds are wanted. */
 export const WATCHDOG_INTERVAL_MS = 1000;
+/** A suspended/interrupted context gets this long to resume before a rebuild. */
+export const NON_RUNNING_GRACE_MS = 5000;
 /** A running context whose clock has not moved this long is treated as dead. */
 export const FROZEN_AFTER_MS = 2000;
 /** Backoff after each failed rebuild attempt (ms). */
