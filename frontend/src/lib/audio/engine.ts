@@ -5,6 +5,25 @@
 //                                                           master Gain → Compressor → destination
 //
 // All volume changes are ramped to avoid zipper noise / clicks.
+//
+// Output-device resilience: PipeWire/WebKitGTK can suspend, freeze or close the
+// AudioContext when the default sink changes (speakers → Bluetooth/USB). A
+// devicechange listener, context state listener and watchdog detect this and
+// rebuild the graph, restarting every wanted voice at its saved loop position.
+
+import {
+  DEVICE_SETTLE_MS,
+  RECOVERY_BACKOFF_MS,
+  RESUME_PROBE_MS,
+  WATCHDOG_INTERVAL_MS,
+  backoffFor,
+  clockAdvanced,
+  clockFrozen,
+  contextIsDead,
+  isInterruptedState,
+  loopPositionAt,
+  wrapOffset,
+} from './recovery';
 
 const GEN_RATE = 32000;
 // Rendered loops kept in memory (each 2–10 MB). Everything not playing is released
@@ -12,6 +31,7 @@ const GEN_RATE = 32000;
 const MAX_CACHED = 4;
 const TRIM_AFTER_MS = 120_000;
 const WORKER_IDLE_MS = 60_000;
+const RECOVERED_FADE_SEC = 0.12;
 
 type Loader = () => Promise<ArrayBuffer>;
 
@@ -27,6 +47,7 @@ class CalmEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private voices = new Map<string, Voice>();
+  private starting = new Set<string>();
   private cache = new Map<string, AudioBuffer>();
   private pending = new Map<string, Promise<AudioBuffer>>();
   private wanted = new Map<string, { volume: number; pan: number }>();
@@ -40,6 +61,16 @@ class CalmEngine {
   private suspendTimer: ReturnType<typeof setTimeout> | null = null;
   private trimTimer: ReturnType<typeof setTimeout> | null = null;
   private workerIdleTimer: ReturnType<typeof setTimeout> | null = null;
+  private deviceTimer: ReturnType<typeof setTimeout> | null = null;
+  private deviceListenerAttached = false;
+  private recoveryPromise: Promise<void> | null = null;
+  private recovering = false;
+  private recoveryAgain = false;
+  private watchdog: ReturnType<typeof setInterval> | null = null;
+  private retryAt = new Map<string, number>();
+  private lastCtxTime = -1;
+  private frozenSince = 0;
+  private nonRunningSince = 0;
 
   setLoadingListener(fn: (id: string, loading: boolean) => void) {
     this.onLoading = fn;
@@ -49,25 +80,130 @@ class CalmEngine {
     this.customLoaders.set(id, loader);
   }
 
-  private ensure(): AudioContext {
-    if (!this.ctx) {
-      const Ctx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new Ctx({ latencyHint: 'playback' });
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.masterVolume;
-      const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.knee.value = 12;
-      comp.ratio.value = 4;
-      comp.attack.value = 0.01;
-      comp.release.value = 0.3;
-      this.master.connect(comp);
-      comp.connect(this.ctx.destination);
+  private buildContext(): AudioContext {
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx({ latencyHint: 'playback' });
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.gain.value = this.masterVolume;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 12;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.01;
+    comp.release.value = 0.3;
+    this.master.connect(comp);
+    comp.connect(ctx.destination);
+    ctx.onstatechange = () => this.onContextState(ctx);
+    this.lastCtxTime = -1;
+    this.frozenSince = 0;
+    this.nonRunningSince = 0;
+    this.attachDeviceListener();
+    return ctx;
+  }
+
+  /** Disconnect everything and release the context. Safe to call repeatedly. */
+  private teardownContext() {
+    for (const v of this.voices.values()) this.disposeVoice(v);
+    this.voices.clear();
+    const old = this.ctx;
+    if (old) {
+      old.onstatechange = null;
+      if (!contextIsDead(old.state)) void old.close().catch(() => {});
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
-    return this.ctx;
+    try {
+      this.master?.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    this.ctx = null;
+    this.master = null;
+    this.lastCtxTime = -1;
+    this.frozenSince = 0;
+    this.nonRunningSince = 0;
+  }
+
+  /** Replace the context/graph; a fresh context binds to the current default sink. */
+  private rebuildContext(): AudioContext {
+    this.teardownContext();
+    return this.buildContext();
+  }
+
+  private attachDeviceListener() {
+    if (this.deviceListenerAttached) return;
+    try {
+      const md: MediaDevices | undefined = navigator.mediaDevices;
+      if (!md || typeof md.addEventListener !== 'function') return;
+      md.addEventListener('devicechange', this.onDeviceChange);
+      this.deviceListenerAttached = true;
+    } catch {
+      /* mediaDevices unavailable */
+    }
+  }
+
+  /**
+   * The OS default output changed. Rebuilding is the only reliable way to make
+   * WebKitGTK re-open the sink, so do it once the device switch has settled.
+   * With nothing playing we just drop the context; the next play rebuilds it.
+   */
+  private onDeviceChange = () => {
+    if (this.deviceTimer) clearTimeout(this.deviceTimer);
+    this.deviceTimer = setTimeout(() => {
+      this.deviceTimer = null;
+      if (this.wanted.size > 0) {
+        void this.recoverAudio('output device changed', true);
+      } else if (this.ctx) {
+        this.cancelIdle();
+        this.teardownContext();
+      }
+    }, DEVICE_SETTLE_MS);
+  };
+
+  private onContextState(ctx: AudioContext) {
+    if (ctx !== this.ctx) return;
+    // Suspends we do ourselves happen only while idle (wanted.size === 0).
+    if (this.wanted.size === 0) return;
+    if (contextIsDead(ctx.state)) {
+      void this.recoverAudio('context closed');
+      return;
+    }
+    if (isInterruptedState(ctx.state)) void this.recoverAudio(`context ${ctx.state}`);
+  }
+
+  private ensure(): AudioContext {
+    let ctx = this.ctx;
+    if (!ctx || contextIsDead(ctx.state)) {
+      const hadContext = ctx !== null;
+      ctx = this.rebuildContext();
+      // A closed context means every old voice died with it; restore the rest.
+      if (hadContext && this.wanted.size > 0) void this.recoverAudio('context recreated');
+    }
+    if (this.wanted.size > 0 && isInterruptedState(ctx.state)) void this.tryResume(ctx);
+    return ctx;
+  }
+
+  private async tryResume(ctx: AudioContext): Promise<boolean> {
+    if (ctx.state === 'running') return true;
+    if (contextIsDead(ctx.state)) return false;
+    try {
+      // Never await resume() unbounded: on a dead sink WebKitGTK can leave the
+      // promise pending forever, which would stall recovery.
+      await Promise.race([ctx.resume().catch(() => {}), delay(RESUME_PROBE_MS)]);
+    } catch {
+      return false;
+    }
+    const state: string = ctx.state;
+    return state === 'running';
+  }
+
+  /** Resume if needed, then verify the audio clock actually advances. */
+  private async contextAlive(ctx: AudioContext): Promise<boolean> {
+    if (!(await this.tryResume(ctx))) return false;
+    const before = ctx.currentTime;
+    await delay(RESUME_PROBE_MS);
+    return this.ctx === ctx && ctx.state === 'running' && clockAdvanced(before, ctx.currentTime);
   }
 
   private getWorker(): Worker | null {
@@ -127,13 +263,15 @@ class CalmEngine {
    * thread from processing silence) and later release the cached buffers.
    */
   private scheduleIdle(afterSec: number) {
-    if (!this.idle || !this.ctx) return;
+    if (this.wanted.size > 0 || !this.idle || !this.ctx) return;
     this.cancelIdle();
     this.suspendTimer = setTimeout(() => {
-      if (this.idle && this.ctx && this.ctx.state === 'running') void this.ctx.suspend();
+      if (this.wanted.size === 0 && this.idle && this.ctx && this.ctx.state === 'running') {
+        void this.ctx.suspend();
+      }
     }, afterSec * 1000 + 300);
     this.trimTimer = setTimeout(() => {
-      if (this.idle) this.cache.clear();
+      if (this.wanted.size === 0 && this.idle) this.cache.clear();
     }, TRIM_AFTER_MS);
   }
 
@@ -205,48 +343,291 @@ class CalmEngine {
   async warm(ids: string[]): Promise<void> {
     await Promise.all(ids.map((id) => this.load(id).catch(() => undefined)));
     // Pre-rendering created the AudioContext; put it to sleep until Play (keep the buffers).
-    if (this.idle && this.ctx && this.ctx.state === 'running') void this.ctx.suspend();
+    if (this.wanted.size === 0 && this.idle && this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend();
+    }
+  }
+
+  /**
+   * Create the voice graph for one sound. Used by play() and by recovery.
+   * `offset` is a loop position in seconds; omitted = random (breathing guides
+   * always start at the inhale). Recovery passes a short fade-in to avoid clicks.
+   */
+  private startVoice(
+    id: string,
+    buffer: AudioBuffer,
+    volume: number,
+    pan: number,
+    offset?: number,
+    fadeSec = 0.45
+  ): boolean {
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master || contextIsDead(ctx.state) || this.voices.has(id) || !this.wanted.has(id)) {
+      return false;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const p = ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    const g = ctx.createGain();
+    const now = ctx.currentTime;
+    g.gain.value = 0;
+    g.gain.setTargetAtTime(Math.max(0, Math.min(1, volume)), now, fadeSec);
+    src.connect(p);
+    p.connect(g);
+    g.connect(master);
+    const start = wrapOffset(offset ?? (id.startsWith('r-breath') ? 0 : Math.random() * buffer.duration), buffer.duration);
+    try {
+      src.start(0, start);
+    } catch (e) {
+      try {
+        src.disconnect();
+        p.disconnect();
+        g.disconnect();
+      } catch {
+        /* nothing connected */
+      }
+      console.warn('[audio] could not start', id, e);
+      return false;
+    }
+    this.voices.set(id, { src, gain: g, pan: p, startedAt: now - start, duration: buffer.duration });
+    return true;
+  }
+
+  /** Load (from cache if possible) and start one wanted voice. */
+  private async startWanted(id: string, offset: number | undefined, fadeSec: number): Promise<boolean> {
+    if (!this.wanted.has(id) || this.voices.has(id) || this.starting.has(id)) return false;
+    this.starting.add(id);
+    this.armWatchdog();
+    try {
+      const buf = await this.load(id);
+      const want = this.wanted.get(id);
+      if (!want || this.voices.has(id)) return false;
+      const started = this.startVoice(id, buf, want.volume, want.pan, offset, fadeSec);
+      if (started) this.retryAt.delete(id);
+      return started;
+    } catch (e) {
+      console.warn('[audio] could not restart', id, e);
+      return false;
+    } finally {
+      this.starting.delete(id);
+    }
+  }
+
+  /** Restart every wanted sound that has no voice on the current context. */
+  private startMissingVoices(offsets: Map<string, number>) {
+    for (const id of this.wanted.keys()) {
+      if (this.voices.has(id) || this.starting.has(id)) continue;
+      void this.startWanted(id, offsets.get(id), RECOVERED_FADE_SEC);
+    }
+  }
+
+  private snapshotPositions(): Map<string, number> {
+    const out = new Map<string, number>();
+    for (const id of this.wanted.keys()) {
+      const pos = this.loopPosition(id);
+      if (pos !== null) out.set(id, pos);
+    }
+    return out;
+  }
+
+  /**
+   * Recover playback after the output device (or AudioContext) died.
+   * Dedupes concurrent calls: try resume + clock probe first, then rebuild the
+   * graph and restart every wanted voice at its saved loop position. Retries
+   * with a short backoff; the watchdog keeps checking afterwards.
+   */
+  recoverAudio(reason: string, forceRebuild = false): Promise<void> {
+    if (this.wanted.size === 0) return Promise.resolve();
+    if (this.recoveryPromise) {
+      if (forceRebuild) this.recoveryAgain = true;
+      return this.recoveryPromise;
+    }
+    if (this.recovering) {
+      if (forceRebuild) this.recoveryAgain = true;
+      return Promise.resolve();
+    }
+    this.recovering = true;
+    const p: Promise<void> = this.runRecovery(reason, forceRebuild)
+      .catch((e: unknown) => console.warn('[audio] recovery failed', e))
+      .finally(() => {
+        this.recovering = false;
+        this.recoveryPromise = null;
+        if (this.recoveryAgain) {
+          this.recoveryAgain = false;
+          void this.recoverAudio('output changed again', true);
+        }
+      });
+    this.recoveryPromise = p;
+    return p;
+  }
+
+  private async runRecovery(reason: string, forceRebuild: boolean): Promise<void> {
+    if (this.wanted.size === 0) return;
+    this.cancelIdle();
+    const offsets = this.snapshotPositions();
+    let warned = false;
+    for (let attempt = 0; attempt <= RECOVERY_BACKOFF_MS.length; attempt++) {
+      if (this.wanted.size === 0) return;
+      if (attempt > 0) await delay(backoffFor(attempt - 1));
+
+      const current = this.ctx;
+      if (current && !forceRebuild && !contextIsDead(current.state)) {
+        if (await this.contextAlive(current)) {
+          if (this.wanted.size === 0) return;
+          this.startMissingVoices(offsets);
+          return;
+        }
+      }
+      if (this.wanted.size === 0) return;
+
+      if (!warned) {
+        warned = true;
+        console.warn('[audio] recovering output:', reason);
+      }
+      const fresh = this.rebuildContext();
+      forceRebuild = false;
+      if (await this.contextAlive(fresh)) {
+        if (this.wanted.size === 0) return;
+        this.startMissingVoices(offsets);
+        return;
+      }
+    }
+    console.warn('[audio] output still unavailable; watchdog will keep retrying');
+  }
+
+  private armWatchdog() {
+    if (this.watchdog) return;
+    this.lastCtxTime = this.ctx?.currentTime ?? -1;
+    this.frozenSince = 0;
+    this.nonRunningSince = 0;
+    this.watchdog = setInterval(() => this.watchdogTick(), WATCHDOG_INTERVAL_MS);
+  }
+
+  private disarmWatchdog() {
+    if (this.watchdog) clearInterval(this.watchdog);
+    this.watchdog = null;
+    this.lastCtxTime = -1;
+    this.frozenSince = 0;
+    this.nonRunningSince = 0;
+    this.retryAt.clear();
+  }
+
+  private watchdogTick() {
+    if (this.wanted.size === 0) {
+      this.disarmWatchdog();
+      return;
+    }
+    if (this.recovering) return;
+    const ctx = this.ctx;
+    if (!ctx) {
+      void this.recoverAudio('context missing');
+      return;
+    }
+    if (contextIsDead(ctx.state)) {
+      void this.recoverAudio('context closed');
+      return;
+    }
+    const now = Date.now();
+    const t = ctx.currentTime;
+    if (this.lastCtxTime < 0 || t + 0.5 < this.lastCtxTime) {
+      // Fresh context (or time moved backwards): restart the freeze window.
+      this.lastCtxTime = t;
+      this.frozenSince = 0;
+      this.nonRunningSince = 0;
+    }
+
+    // A load that failed mid-switch must not leave a wanted sound silent.
+    for (const id of this.wanted.keys()) {
+      if (this.voices.has(id) || this.starting.has(id)) continue;
+      if (now < (this.retryAt.get(id) ?? 0)) continue;
+      this.retryAt.set(id, now + 2000);
+      void this.startWanted(id, undefined, RECOVERED_FADE_SEC);
+    }
+    if (this.recovering) return;
+
+    if (ctx.state !== 'running') {
+      if (!this.nonRunningSince) this.nonRunningSince = now;
+      void this.tryResume(ctx);
+      if (now - this.nonRunningSince >= 2000) {
+        this.nonRunningSince = 0;
+        void this.recoverAudio(`context ${ctx.state}`);
+      }
+      this.frozenSince = 0;
+      return;
+    }
+    this.nonRunningSince = 0;
+    if (clockAdvanced(this.lastCtxTime, t)) {
+      this.lastCtxTime = t;
+      this.frozenSince = 0;
+    } else if (!this.frozenSince) {
+      this.frozenSince = now;
+    } else if (clockFrozen(this.frozenSince, now)) {
+      this.frozenSince = 0;
+      void this.recoverAudio('audio clock frozen');
+    }
   }
 
   async play(id: string, volume: number, pan = 0): Promise<void> {
     this.cancelIdle();
     this.wanted.set(id, { volume, pan });
+    this.armWatchdog();
     if (this.voices.has(id)) {
       this.setVolume(id, volume);
       this.setPan(id, pan);
       return;
     }
+    if (this.starting.has(id)) return; // recovery is already restoring this voice
     const buf = await this.load(id);
     const want = this.wanted.get(id);
-    if (!want || this.voices.has(id)) return; // stopped (or started) meanwhile
-    const ctx = this.ensure();
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const p = ctx.createStereoPanner();
-    p.pan.value = Math.max(-1, Math.min(1, want.pan));
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    g.gain.setTargetAtTime(Math.max(0, Math.min(1, want.volume)), ctx.currentTime, 0.45);
-    src.connect(p);
-    p.connect(g);
-    g.connect(this.master!);
-    // Start at a random offset so repeated plays don't always sound identical
-    // (except breathing guides, which must start at the inhale).
-    const offset = id.startsWith('r-breath') ? 0 : Math.random() * buf.duration;
-    src.start(0, offset);
-    this.voices.set(id, { src, gain: g, pan: p, startedAt: ctx.currentTime - offset, duration: buf.duration });
+    if (!want || this.voices.has(id) || this.starting.has(id)) return; // stopped (or started) meanwhile
+    this.ensure();
+    this.startVoice(id, buf, want.volume, want.pan);
+  }
+
+  private disposeVoice(v: Voice) {
+    v.src.onended = null;
+    try {
+      v.src.stop();
+    } catch {
+      /* already stopped */
+    }
+    try {
+      v.src.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    try {
+      v.pan.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    try {
+      v.gain.disconnect();
+    } catch {
+      /* already disconnected */
+    }
   }
 
   stop(id: string, fade = 0.8) {
     this.wanted.delete(id);
+    this.retryAt.delete(id);
+    if (this.wanted.size === 0) this.disarmWatchdog();
     const v = this.voices.get(id);
-    if (!v || !this.ctx) {
+    if (!v) {
       this.scheduleIdle(0);
       return;
     }
     this.voices.delete(id);
-    const now = this.ctx.currentTime;
+    const ctx = this.ctx;
+    if (!ctx || contextIsDead(ctx.state)) {
+      this.disposeVoice(v);
+      this.scheduleIdle(0);
+      return;
+    }
+    const now = ctx.currentTime;
     v.gain.gain.cancelScheduledValues(now);
     v.gain.gain.setValueAtTime(v.gain.gain.value, now);
     v.gain.gain.setTargetAtTime(0, now, fade / 4);
@@ -271,25 +652,35 @@ class CalmEngine {
     const w = this.wanted.get(id);
     if (w) w.volume = volume;
     const v = this.voices.get(id);
-    if (v && this.ctx) v.gain.gain.setTargetAtTime(Math.max(0, Math.min(1, volume)), this.ctx.currentTime, 0.06);
+    const ctx = this.ctx;
+    if (v && ctx && !contextIsDead(ctx.state)) {
+      v.gain.gain.setTargetAtTime(Math.max(0, Math.min(1, volume)), ctx.currentTime, 0.06);
+    }
   }
 
   setPan(id: string, pan: number) {
     const w = this.wanted.get(id);
     if (w) w.pan = pan;
     const v = this.voices.get(id);
-    if (v && this.ctx) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), this.ctx.currentTime, 0.06);
+    const ctx = this.ctx;
+    if (v && ctx && !contextIsDead(ctx.state)) {
+      v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ctx.currentTime, 0.06);
+    }
   }
 
   setMaster(volume: number) {
     this.masterVolume = Math.max(0, Math.min(1, volume));
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.masterVolume, this.ctx.currentTime, 0.08);
+    const ctx = this.ctx;
+    if (this.master && ctx && !contextIsDead(ctx.state)) {
+      this.master.gain.setTargetAtTime(this.masterVolume, ctx.currentTime, 0.08);
+    }
   }
 
   /** Slowly fades the master to silence (sleep timer). Resolves when done. */
   fadeOutMaster(seconds: number): Promise<void> {
-    if (!this.master || !this.ctx) return Promise.resolve();
-    const now = this.ctx.currentTime;
+    const ctx = this.ctx;
+    if (!this.master || !ctx || contextIsDead(ctx.state)) return Promise.resolve();
+    const now = ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(this.master.gain.value, now);
     this.master.gain.linearRampToValueAtTime(0, now + seconds);
@@ -297,8 +688,9 @@ class CalmEngine {
   }
 
   restoreMaster() {
-    if (!this.master || !this.ctx) return;
-    const now = this.ctx.currentTime;
+    const ctx = this.ctx;
+    if (!this.master || !ctx || contextIsDead(ctx.state)) return;
+    const now = ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(this.masterVolume, now, 0.1);
   }
@@ -307,7 +699,7 @@ class CalmEngine {
   loopPosition(id: string): number | null {
     const v = this.voices.get(id);
     if (!v || !this.ctx) return null;
-    return (((this.ctx.currentTime - v.startedAt) % v.duration) + v.duration) % v.duration;
+    return loopPositionAt(this.ctx.currentTime, v.startedAt, v.duration);
   }
 
   isPlaying(id: string): boolean {
@@ -318,6 +710,7 @@ class CalmEngine {
   chime(volume = 0.35) {
     this.cancelIdle();
     const ctx = this.ensure();
+    void this.tryResume(ctx);
     // Let the bell ring out, then go back to sleep if nothing else is playing.
     setTimeout(() => this.scheduleIdle(0), 2500);
     const now = ctx.currentTime;
@@ -341,6 +734,10 @@ class CalmEngine {
       o.stop(now + d + 0.05);
     }
   }
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export const engine = new CalmEngine();
