@@ -98,6 +98,7 @@ const id: Dictionary = {
     volume: 'Volume utama',
     mute: 'Bisukan semua',
     unmute: 'Bunyikan',
+    outputUnstable: 'Output audio tidak stabil. Jeda lalu putar lagi untuk mencoba ulang.',
   },
   timer: {
     title: 'Timer Fokus',

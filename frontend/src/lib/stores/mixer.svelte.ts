@@ -4,6 +4,8 @@
 import { engine } from '$lib/audio/engine';
 import { SOUND_BY_ID, type Scene } from '$lib/audio/catalog';
 import { isTauri } from '$lib/env';
+import { t } from '$lib/i18n/index.svelte';
+import { showToast } from '$lib/toast';
 
 export interface ChannelState {
   volume: number;
@@ -428,6 +430,9 @@ export function initMixer() {
   }
   engine.setLoadingListener((id, loading) => {
     state.loading[id] = loading;
+  });
+  engine.setOutputListener((failed) => {
+    if (failed) showToast(t('master.outputUnstable'), 'error');
   });
   void refreshCustomSounds();
   setInterval(sleepTick, 1000);

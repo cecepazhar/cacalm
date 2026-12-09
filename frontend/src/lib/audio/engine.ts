@@ -10,19 +10,22 @@
 // AudioContext when the default sink changes (speakers → Bluetooth/USB). A
 // devicechange listener, context state listener and watchdog detect this and
 // rebuild the graph, restarting every wanted voice at its saved loop position.
+// Rebuilds are a last resort (see recovery.ts): Bluetooth sinks stall the clock
+// whenever a new stream opens, so rebuilding eagerly turns a hiccup into a loop.
+// A rebuild budget acts as a circuit breaker; once it trips we stop rebuilding,
+// tell the UI, and wait for the clock to recover or the user to press Play.
 
 import {
   DEVICE_SETTLE_MS,
-  NON_RUNNING_GRACE_MS,
-  RECOVERY_BACKOFF_MS,
   RESUME_PROBE_MS,
   WATCHDOG_INTERVAL_MS,
-  backoffFor,
   clockAdvanced,
-  clockFrozen,
   contextIsDead,
   isInterruptedState,
   loopPositionAt,
+  nextRebuildAt,
+  recentRebuilds,
+  stallAction,
   wrapOffset,
 } from './recovery';
 
@@ -70,11 +73,31 @@ class CalmEngine {
   private watchdog: ReturnType<typeof setInterval> | null = null;
   private retryAt = new Map<string, number>();
   private lastCtxTime = -1;
-  private frozenSince = 0;
-  private nonRunningSince = 0;
+  private stalledSince = 0;
+  private ctxCreatedAt = 0;
+  private rebuildHistory: number[] = [];
+  private outputFailed = false;
+  private onOutput: ((failed: boolean) => void) | null = null;
 
   setLoadingListener(fn: (id: string, loading: boolean) => void) {
     this.onLoading = fn;
+  }
+
+  /** Called with true when the rebuild budget is exhausted, false once audio flows again. */
+  setOutputListener(fn: (failed: boolean) => void) {
+    this.onOutput = fn;
+  }
+
+  private setOutputFailed(failed: boolean) {
+    if (this.outputFailed === failed) return;
+    this.outputFailed = failed;
+    this.onOutput?.(failed);
+  }
+
+  /** Close the circuit breaker: forget past rebuilds so recovery may try again. */
+  private resetBreaker() {
+    this.rebuildHistory = [];
+    this.setOutputFailed(false);
   }
 
   registerCustom(id: string, loader: Loader) {
@@ -98,9 +121,9 @@ class CalmEngine {
     this.master.connect(comp);
     comp.connect(ctx.destination);
     ctx.onstatechange = () => this.onContextState(ctx);
+    this.ctxCreatedAt = Date.now();
     this.lastCtxTime = -1;
-    this.frozenSince = 0;
-    this.nonRunningSince = 0;
+    this.stalledSince = 0;
     this.attachDeviceListener();
     return ctx;
   }
@@ -122,8 +145,7 @@ class CalmEngine {
     this.ctx = null;
     this.master = null;
     this.lastCtxTime = -1;
-    this.frozenSince = 0;
-    this.nonRunningSince = 0;
+    this.stalledSince = 0;
   }
 
   /** Replace the context/graph; a fresh context binds to the current default sink. */
@@ -443,9 +465,9 @@ class CalmEngine {
 
   /**
    * Recover playback after the output device (or AudioContext) died.
-   * Dedupes concurrent calls: try resume + clock probe first, then rebuild the
-   * graph and restart every wanted voice at its saved loop position. Retries
-   * with a short backoff; the watchdog keeps checking afterwards.
+   * Dedupes concurrent calls: try resume + clock probe first, and rebuild the
+   * graph (restarting every wanted voice at its saved loop position) only if the
+   * rebuild budget allows it. The watchdog keeps checking afterwards.
    */
   recoverAudio(reason: string, forceRebuild = false): Promise<void> {
     if (this.wanted.size === 0) return Promise.resolve();
@@ -476,10 +498,8 @@ class CalmEngine {
     if (this.wanted.size === 0) return;
     this.cancelIdle();
     const offsets = this.snapshotPositions();
-    let warned = false;
-    for (let attempt = 0; attempt <= RECOVERY_BACKOFF_MS.length; attempt++) {
+    for (;;) {
       if (this.wanted.size === 0) return;
-      if (attempt > 0) await delay(backoffFor(attempt - 1));
 
       const current = this.ctx;
       if (current && !forceRebuild && !contextIsDead(current.state)) {
@@ -491,27 +511,43 @@ class CalmEngine {
       }
       if (this.wanted.size === 0) return;
 
-      if (!warned) {
-        warned = true;
-        console.warn('[audio] recovering output:', reason);
+      const now = Date.now();
+      this.rebuildHistory = recentRebuilds(this.rebuildHistory, now);
+      const allowedAt = nextRebuildAt(this.rebuildHistory, now);
+      if (allowedAt === null) {
+        // Budget exhausted: rebuilding again would only restart the Bluetooth
+        // transport handshake. Keep the current context and let the watchdog
+        // resume it; play() or a recovered clock closes the breaker.
+        if (!this.outputFailed) {
+          console.warn(
+            `[audio] ${this.rebuildHistory.length} rebuilds in the last minute; pausing recovery (${reason})`
+          );
+        }
+        this.setOutputFailed(true);
+        return;
       }
+      if (allowedAt > now) {
+        // Too soon after the last rebuild: wait, then probe again (the sink may
+        // have come back by itself in the meantime).
+        await delay(allowedAt - now);
+        continue;
+      }
+
+      console.warn(`[audio] rebuilding output (#${this.rebuildHistory.length + 1} this minute):`, reason);
+      this.rebuildHistory.push(now);
       this.rebuildContext();
-      forceRebuild = false;
       // Start the wanted voices immediately. A fresh WebKitGTK context can take
       // longer than the probe window to advance currentTime on a Bluetooth
-      // sink; gating on contextAlive() here would rebuild forever and leave the
-      // new context silent. The watchdog will retry if the graph is really dead.
+      // sink; the watchdog gives it a grace period before judging it.
       this.startMissingVoices(offsets);
       return;
     }
-    console.warn('[audio] output still unavailable; watchdog will keep retrying');
   }
 
   private armWatchdog() {
     if (this.watchdog) return;
     this.lastCtxTime = this.ctx?.currentTime ?? -1;
-    this.frozenSince = 0;
-    this.nonRunningSince = 0;
+    this.stalledSince = 0;
     this.watchdog = setInterval(() => this.watchdogTick(), WATCHDOG_INTERVAL_MS);
   }
 
@@ -519,8 +555,7 @@ class CalmEngine {
     if (this.watchdog) clearInterval(this.watchdog);
     this.watchdog = null;
     this.lastCtxTime = -1;
-    this.frozenSince = 0;
-    this.nonRunningSince = 0;
+    this.stalledSince = 0;
     this.retryAt.clear();
   }
 
@@ -531,6 +566,8 @@ class CalmEngine {
     }
     if (this.recovering) return;
     const ctx = this.ctx;
+    // Breaker open and nothing left to resume: wait for play() to retry.
+    if (this.outputFailed && (!ctx || contextIsDead(ctx.state))) return;
     if (!ctx) {
       void this.recoverAudio('context missing');
       return;
@@ -542,10 +579,9 @@ class CalmEngine {
     const now = Date.now();
     const t = ctx.currentTime;
     if (this.lastCtxTime < 0 || t + 0.5 < this.lastCtxTime) {
-      // Fresh context (or time moved backwards): restart the freeze window.
+      // Fresh context (or time moved backwards): restart the stall window.
       this.lastCtxTime = t;
-      this.frozenSince = 0;
-      this.nonRunningSince = 0;
+      this.stalledSince = 0;
     }
 
     // A load that failed mid-switch must not leave a wanted sound silent.
@@ -557,30 +593,37 @@ class CalmEngine {
     }
     if (this.recovering) return;
 
-    if (ctx.state !== 'running') {
-      if (!this.nonRunningSince) this.nonRunningSince = now;
-      void this.tryResume(ctx);
-      if (now - this.nonRunningSince >= NON_RUNNING_GRACE_MS) {
-        this.nonRunningSince = 0;
-        void this.recoverAudio(`context ${ctx.state}`);
-      }
-      this.frozenSince = 0;
+    if (ctx.state === 'running' && clockAdvanced(this.lastCtxTime, t)) {
+      // Audio is flowing: the output recovered (by itself or after a rebuild).
+      this.lastCtxTime = t;
+      this.stalledSince = 0;
+      // Clear the warning but keep the rebuild history: it expires on its own,
+      // so a flapping sink cannot reopen the breaker after one good second.
+      this.setOutputFailed(false);
       return;
     }
-    this.nonRunningSince = 0;
-    if (clockAdvanced(this.lastCtxTime, t)) {
-      this.lastCtxTime = t;
-      this.frozenSince = 0;
-    } else if (!this.frozenSince) {
-      this.frozenSince = now;
-    } else if (clockFrozen(this.frozenSince, now)) {
-      this.frozenSince = 0;
-      void this.recoverAudio('audio clock frozen');
+
+    if (!this.stalledSince) this.stalledSince = now;
+    const action = stallAction({
+      state: ctx.state,
+      stalledMs: now - this.stalledSince,
+      ageMs: now - this.ctxCreatedAt,
+    });
+    if (action === 'wait') return;
+    if (action === 'resume' || this.outputFailed) {
+      // Short stalls (Bluetooth transport acquire, codec renegotiation) are
+      // ridden out with resume(); with the breaker open we never rebuild here.
+      void this.tryResume(ctx);
+      return;
     }
+    this.stalledSince = 0;
+    void this.recoverAudio(ctx.state === 'running' ? 'audio clock frozen' : `context ${ctx.state}`);
   }
 
   async play(id: string, volume: number, pan = 0): Promise<void> {
     this.cancelIdle();
+    // Pressing Play is an explicit "try again": allow recovery to rebuild anew.
+    if (this.outputFailed) this.resetBreaker();
     this.wanted.set(id, { volume, pan });
     this.armWatchdog();
     if (this.voices.has(id)) {

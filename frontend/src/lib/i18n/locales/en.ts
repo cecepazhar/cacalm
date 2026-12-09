@@ -96,6 +96,7 @@ const en = {
     volume: 'Master volume',
     mute: 'Mute all',
     unmute: 'Unmute',
+    outputUnstable: 'Audio output is unstable. Pause and play again to retry.',
   },
   timer: {
     title: 'Focus Timer',
