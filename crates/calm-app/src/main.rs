@@ -6,5 +6,8 @@ fn main() {
         println!("cacalm {}", env!("CARGO_PKG_VERSION"));
         return;
     }
+    // Must stay ahead of run(): it sets an environment variable WebKit inherits.
+    #[cfg(target_os = "linux")]
+    calm_app_lib::linux_audio::prefer_pipewire_sink();
     calm_app_lib::run();
 }

@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 pub mod commands;
+#[cfg(target_os = "linux")]
+pub mod linux_audio;
 pub mod memory;
 pub mod settings;
 pub mod shortcuts;
