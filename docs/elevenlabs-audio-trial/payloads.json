@@ -1,0 +1,49 @@
+{
+  "base_url": "https://api.elevenlabs.io",
+  "items": [
+    {
+      "id": "cacalm_ch_birds_ai",
+      "kind": "sfx",
+      "endpoint": "/v1/sound-generation",
+      "query": {"output_format": "mp3_44100_128"},
+      "body": {
+        "text": "Morning songbirds in a warm tropical forest, layered tiny foreground chirps and distant soft bird calls, light breeze through leaves, natural stereo width, no human speech, no music, no sudden events. seamless loopable ambience, natural, no music, no voices with words, no sudden events",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 8,
+        "loop": true,
+        "prompt_influence": 0.4
+      },
+      "output": "cacalm_ch_birds_ai.mp3"
+    },
+    {
+      "id": "cacalm_ch_cafe_ai",
+      "kind": "sfx",
+      "endpoint": "/v1/sound-generation",
+      "query": {"output_format": "mp3_44100_128"},
+      "body": {
+        "text": "Cozy small coffee shop in the late morning, soft indistinct crowd murmur with no intelligible words, ceramic cups and spoons, gentle espresso machine hiss, quiet room tone, natural stereo width, no music, no sudden events. seamless loopable ambience, natural, no music, no voices with words, no sudden events",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 8,
+        "loop": true,
+        "prompt_influence": 0.4
+      },
+      "output": "cacalm_ch_cafe_ai.mp3"
+    },
+    {
+      "id": "cacalm_r_breath478_tts",
+      "kind": "tts",
+      "endpoint": "/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM",
+      "query": {"output_format": "mp3_44100_128"},
+      "body": {
+        "text": "Duduk yang nyaman. Tarik napas perlahan lewat hidung, satu, dua, tiga, empat. Tahan sebentar, satu, dua, tiga, empat, lima, enam, tujuh. Buang napas pelan lewat mulut, satu, dua, tiga, empat, lima, enam, tujuh, delapan. Lakukan lagi. Pelan. Tenang.",
+        "model_id": "eleven_flash_v2_5",
+        "voice_settings": {
+          "stability": 0.7,
+          "similarity_boost": 0.75,
+          "speed": 0.85
+        }
+      },
+      "output": "cacalm_r_breath478_tts.mp3"
+    }
+  ]
+}

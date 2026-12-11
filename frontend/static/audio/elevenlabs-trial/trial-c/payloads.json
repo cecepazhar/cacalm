@@ -1,0 +1,44 @@
+{
+  "base_url": "https://api.elevenlabs.io",
+  "items": [
+    {
+      "id": "cacalm_ch_rain",
+      "endpoint": "/v1/sound-generation",
+      "query": {"output_format": "mp3_44100_192"},
+      "body": {
+        "text": "Gentle steady rain falling on a quiet street, soft even texture, natural stereo ambience",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "loop": true,
+        "prompt_influence": 0.4
+      },
+      "output": "cacalm_ch_rain.mp3"
+    },
+    {
+      "id": "cacalm_ch_fire",
+      "endpoint": "/v1/sound-generation",
+      "query": {"output_format": "mp3_44100_192"},
+      "body": {
+        "text": "Wood fire crackling in a fireplace, soft pops and warm low crackle, natural stereo ambience",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 4,
+        "loop": true,
+        "prompt_influence": 0.4
+      },
+      "output": "cacalm_ch_fire.mp3"
+    },
+    {
+      "id": "cacalm_ch_waves",
+      "endpoint": "/v1/sound-generation",
+      "query": {"output_format": "mp3_44100_192"},
+      "body": {
+        "text": "Slow ocean waves rolling onto a sandy shore, gentle wash and recede, natural stereo ambience",
+        "model_id": "eleven_text_to_sound_v3",
+        "duration_seconds": 6,
+        "loop": true,
+        "prompt_influence": 0.4
+      },
+      "output": "cacalm_ch_waves.mp3"
+    }
+  ]
+}
