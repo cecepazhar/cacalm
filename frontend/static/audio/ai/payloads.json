@@ -1,0 +1,364 @@
+{
+  "items": [
+    {
+      "catalog_id": "cacalm_ch_rain",
+      "app_id": "ch-rain",
+      "prompt": "Steady gentle rainfall",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-rain.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_storm",
+      "app_id": "n-storm",
+      "prompt": "Heavy rain with distant thunder",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-storm.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_waves",
+      "app_id": "ch-waves",
+      "prompt": "Slow waves rolling onto the shore",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-waves.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_stream",
+      "app_id": "ch-stream",
+      "prompt": "Babbling brook over stones",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-stream.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_wind",
+      "app_id": "ch-wind",
+      "prompt": "Gusts across open hills",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-wind.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_birds",
+      "app_id": "ch-birds",
+      "prompt": "Morning songbirds in the trees",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-birds.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_crickets",
+      "app_id": "n-crickets",
+      "prompt": "Warm summer night",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-crickets.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_frogs",
+      "app_id": "n-frogs",
+      "prompt": "Pond chorus after rain",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-frogs.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_jungle",
+      "app_id": "n-jungle",
+      "prompt": "Insects and exotic birds",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-jungle.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_cave",
+      "app_id": "n-cave",
+      "prompt": "Echoing water drops",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-cave.mp3"
+    },
+    {
+      "catalog_id": "cacalm_n_snow",
+      "app_id": "n-snow",
+      "prompt": "Soft wind over fresh snow",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "n-snow.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_noise",
+      "app_id": "ch-noise",
+      "prompt": "Deep, warm rumble",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-noise.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_pink",
+      "app_id": "s-pink",
+      "prompt": "Balanced, like steady rain",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-pink.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_white",
+      "app_id": "s-white",
+      "prompt": "Soft hiss that masks noise",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-white.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_green",
+      "app_id": "s-green",
+      "prompt": "Mid-range, nature-like calm",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-green.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_fan",
+      "app_id": "s-fan",
+      "prompt": "Familiar bedroom fan hum",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-fan.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_airplane",
+      "app_id": "s-airplane",
+      "prompt": "Cruising altitude drone",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-airplane.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_train",
+      "app_id": "s-train",
+      "prompt": "Rhythmic rails and rumble",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-train.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_heartbeat",
+      "app_id": "s-heartbeat",
+      "prompt": "Slow 60 bpm comfort",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-heartbeat.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_roof",
+      "app_id": "s-roof",
+      "prompt": "Muffled rain from indoors",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-roof.mp3"
+    },
+    {
+      "catalog_id": "cacalm_s_delta",
+      "app_id": "s-delta",
+      "prompt": "Binaural · deep sleep",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "s-delta.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_cafe",
+      "app_id": "ch-cafe",
+      "prompt": "Soft chatter and cups",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-cafe.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_keyboard",
+      "app_id": "f-keyboard",
+      "prompt": "Someone working nearby",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-keyboard.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_library",
+      "app_id": "f-library",
+      "prompt": "Hushed hall, turning pages",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-library.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_clock",
+      "app_id": "f-clock",
+      "prompt": "Steady 1 second rhythm",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-clock.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_beta",
+      "app_id": "f-beta",
+      "prompt": "Binaural · alert focus",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-beta.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_gamma",
+      "app_id": "f-gamma",
+      "prompt": "Binaural · deep concentration",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-gamma.mp3"
+    },
+    {
+      "catalog_id": "cacalm_f_iso",
+      "app_id": "f-iso",
+      "prompt": "Pulsed tone, no headphones",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "f-iso.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_fire",
+      "app_id": "ch-fire",
+      "prompt": "Crackling wood fire",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-fire.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_binaural",
+      "app_id": "ch-binaural",
+      "prompt": "Binaural · calm alertness",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-binaural.mp3"
+    },
+    {
+      "catalog_id": "cacalm_r_breath478",
+      "app_id": "r-breath478",
+      "prompt": "Guided calming breath",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "r-breath478.mp3"
+    },
+    {
+      "catalog_id": "cacalm_r_breathbox",
+      "app_id": "r-breathbox",
+      "prompt": "4-4-4-4 steady rhythm",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "r-breathbox.mp3"
+    },
+    {
+      "catalog_id": "cacalm_r_musicbox",
+      "app_id": "r-musicbox",
+      "prompt": "Soft arpeggios, slow and warm",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "r-musicbox.mp3"
+    },
+    {
+      "catalog_id": "cacalm_r_warmpad",
+      "app_id": "r-warmpad",
+      "prompt": "Slow major-7 chords",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "r-warmpad.mp3"
+    },
+    {
+      "catalog_id": "cacalm_ch_spatial",
+      "app_id": "ch-spatial",
+      "prompt": "Warm pad circling around you",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "ch-spatial.mp3"
+    },
+    {
+      "catalog_id": "cacalm_m_bowl",
+      "app_id": "m-bowl",
+      "prompt": "Resonant bowl every 12 s",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "m-bowl.mp3"
+    },
+    {
+      "catalog_id": "cacalm_m_chimes",
+      "app_id": "m-chimes",
+      "prompt": "Pentatonic chimes in a breeze",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "m-chimes.mp3"
+    },
+    {
+      "catalog_id": "cacalm_m_drone",
+      "app_id": "m-drone",
+      "prompt": "Slow, grounding harmonic drone",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "m-drone.mp3"
+    },
+    {
+      "catalog_id": "cacalm_m_theta",
+      "app_id": "m-theta",
+      "prompt": "Binaural · deep meditation",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 4.0,
+      "output_format": "mp3_44100_192",
+      "file": "m-theta.mp3"
+    },
+    {
+      "catalog_id": "cacalm_timer_chime",
+      "app_id": "timer-chime",
+      "prompt": "soft bell, 880 Hz + 1318.5 Hz + inharmonic 2428 Hz partial, fast attack, ~2 s decay",
+      "model_id": "eleven_text_to_sound_v3",
+      "duration_seconds": 2.2,
+      "output_format": "mp3_44100_192",
+      "file": "timer-chime.mp3"
+    }
+  ]
+}

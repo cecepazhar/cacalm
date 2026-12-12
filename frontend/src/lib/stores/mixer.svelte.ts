@@ -388,6 +388,29 @@ interface SoundEntry {
   file_name: string;
 }
 
+const AI_SOUND_IDS = [
+  'ch-rain', 'n-storm', 'ch-waves', 'ch-stream', 'ch-wind', 'ch-birds',
+  'n-crickets', 'n-frogs', 'n-jungle', 'n-cave', 'n-snow', 'ch-noise',
+  's-pink', 's-white', 's-green', 's-fan', 's-airplane', 's-train',
+  's-heartbeat', 's-roof', 's-delta', 'ch-cafe', 'f-keyboard', 'f-library',
+  'f-clock', 'f-beta', 'f-gamma', 'f-iso', 'ch-fire', 'ch-binaural',
+  'r-breath478', 'r-breathbox', 'r-musicbox', 'r-warmpad', 'ch-spatial',
+  'm-bowl', 'm-chimes', 'm-drone', 'm-theta', 'timer-chime',
+];
+
+/** ElevenLabs-generated loops shipped under static/audio/ai. */
+export function registerAiSounds() {
+  if (typeof window === 'undefined') return;
+  for (const id of AI_SOUND_IDS) {
+    engine.registerCustom(id, () =>
+      fetch(`/audio/ai/${id}.mp3`).then((r) => {
+        if (!r.ok) throw new Error(`AI audio missing: ${id}`);
+        return r.arrayBuffer();
+      })
+    );
+  }
+}
+
 export async function refreshCustomSounds() {
   if (!isTauri()) return;
   try {
@@ -434,6 +457,7 @@ export function initMixer() {
   engine.setOutputListener((failed) => {
     if (failed) showToast(t('master.outputUnstable'), 'error');
   });
+  registerAiSounds();
   void refreshCustomSounds();
   setInterval(sleepTick, 1000);
   reportPlaying();

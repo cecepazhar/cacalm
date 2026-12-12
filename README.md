@@ -9,8 +9,9 @@ with a Pomodoro focus timer.
 
 ## Features
 
-- **37 soundscapes in 5 categories**, all generated procedurally on your device
-  (no recordings to download, no internet needed):
+- **40 soundscapes in 5 categories**, shipped as ElevenLabs-generated audio
+  loops (**Generate by AI**, `eleven_text_to_sound_v3`) bundled in the app —
+  no download at runtime, no internet needed for playback:
   - **Nature**: rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, tropical forest, cave drips, snowy wind
   - **Sleep**: brown, pink, white and green noise, fan, airplane cabin, night train, heartbeat, rain on roof, delta 2 Hz
   - **Focus**: coffee shop, typing, quiet library, ticking clock, beta 14 Hz, gamma 40 Hz, isochronic 10 Hz
@@ -58,8 +59,9 @@ Installers for all three platforms are built by the
 ## Architecture
 
 - `frontend/`: SvelteKit + Tailwind UI. All audio runs in the Web Audio API.
-  `src/lib/audio/generators.ts` renders seamless procedural loops in a Web Worker,
-  and `engine.ts` mixes them with click-free fades and a master limiter.
+  AI-generated loops in `static/audio/ai/` are registered as custom buffers and
+  decoded once; the Web Worker in `src/lib/audio/generators.ts` still renders
+  procedural fallbacks. `engine.ts` mixes them with click-free fades and a master limiter.
 - `crates/calm-core`: Pomodoro timer, sound library (SQLite) and presets.
 - `crates/calm-app`: Tauri shell (tray, global shortcuts, window controls, file import).
 
