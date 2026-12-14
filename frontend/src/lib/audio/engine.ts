@@ -28,6 +28,10 @@ import {
   stallAction,
   wrapOffset,
 } from './recovery';
+import { SOUND_BY_ID } from './catalog';
+
+/** Every built-in catalogue sound has a procedural generator in generators.ts. */
+const hasGenerator = (id: string) => SOUND_BY_ID.has(id);
 
 const GEN_RATE = 32000;
 // Rendered loops kept in memory (each 2–10 MB). Everything not playing is released
@@ -37,7 +41,8 @@ const TRIM_AFTER_MS = 120_000;
 const WORKER_IDLE_MS = 60_000;
 const RECOVERED_FADE_SEC = 0.12;
 
-type Loader = () => Promise<ArrayBuffer>;
+/** Returns encoded audio to decode, or a ready buffer (hybrid sounds build their own). */
+type Loader = (ctx: BaseAudioContext) => Promise<ArrayBuffer | AudioBuffer>;
 
 interface Voice {
   src: AudioBufferSourceNode;
@@ -335,11 +340,21 @@ class CalmEngine {
     const p = (async () => {
       this.onLoading?.(id, true);
       try {
-        let buf: AudioBuffer;
+        let buf: AudioBuffer | null = null;
         const custom = this.customLoaders.get(id);
         if (custom) {
-          buf = await ctx.decodeAudioData(await custom());
-        } else {
+          try {
+            const data = await custom(ctx);
+            buf = data instanceof AudioBuffer ? data : await ctx.decodeAudioData(data);
+          } catch (e) {
+            // A built-in sound whose recording can't be fetched or decoded here
+            // (e.g. no Opus decoder) falls back to its procedural generator.
+            // User sounds have no generator, so their error stands.
+            if (!hasGenerator(id)) throw e;
+            console.warn(`CACalm: recording for ${id} unavailable, using procedural sound`, e);
+          }
+        }
+        if (!buf) {
           const [L, R] = await this.render(id);
           buf = ctx.createBuffer(2, L.length, GEN_RATE);
           buf.copyToChannel(L as Float32Array<ArrayBuffer>, 0);

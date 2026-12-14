@@ -1,0 +1,303 @@
+{
+  "start_count": 19467,
+  "limit": 131000,
+  "log": [
+    {
+      "id": "s-fan",
+      "file": "s-fan.mp3",
+      "seconds": 12,
+      "cost": 0,
+      "prompt": "Electric bedroom fan running on low speed, steady soft airflow whoosh with faint motor hum, constant, no rattling, no clicks, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:20:30",
+      "est": 480
+    },
+    {
+      "id": "ch-rain",
+      "file": "ch-rain.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Steady gentle rain falling on leaves and soil outdoors, constant even intensity, soft dense droplets, wide stereo, no thunder, no wind gusts, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:21:12"
+    },
+    {
+      "id": "n-storm",
+      "file": "n-storm.mp3",
+      "seconds": 30,
+      "cost": 0,
+      "est": 1200,
+      "prompt": "Heavy rain downpour with distant thunder rolling far away twice, rain intensity stays constant, no close lightning cracks, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:21:19"
+    },
+    {
+      "id": "ch-waves",
+      "file": "ch-waves.mp3",
+      "seconds": 30,
+      "cost": 0,
+      "est": 1200,
+      "prompt": "Slow calm ocean waves rolling onto a sandy beach, each wave swelling and receding about every 8 seconds, gentle foam hiss, no seagulls, no wind, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:21:27"
+    },
+    {
+      "id": "ch-stream",
+      "file": "ch-stream.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Small babbling brook flowing over smooth stones in a forest, continuous gentle trickling and bubbling water, close perspective, no birds, no rain, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:21:33"
+    },
+    {
+      "id": "ch-wind",
+      "file": "ch-wind.mp3",
+      "seconds": 30,
+      "cost": 0,
+      "est": 1200,
+      "prompt": "Soft wind blowing across open grassy hills, smooth airy whoosh with gentle slow gusts, constant overall loudness, no low rumble, no howling, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:21:55"
+    },
+    {
+      "id": "ch-birds",
+      "file": "ch-birds.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Morning forest songbirds chirping in the trees, several different species near and far, light natural forest air, no wind noise, no hum, no low rumble, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:01"
+    },
+    {
+      "id": "n-crickets",
+      "file": "n-crickets.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Many crickets chirping steadily on a warm summer night in a quiet open field, continuous chirping, no frogs, no hum, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:06"
+    },
+    {
+      "id": "n-frogs",
+      "file": "n-frogs.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Chorus of many frogs croaking around a pond at night, varied croaks near and far, faint insects in the background, no rain, no water splashing, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:13"
+    },
+    {
+      "id": "n-jungle",
+      "file": "n-jungle.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Tropical rainforest ambience, dense buzzing insects and many varied exotic bird calls at different distances, humid lush atmosphere, no single repeating call, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:20"
+    },
+    {
+      "id": "n-cave",
+      "file": "n-cave.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Water drops dripping slowly into a pool inside a large stone cave, sparse irregular drips spread evenly over time, long natural echo, quiet cave air, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:26"
+    },
+    {
+      "id": "n-snow",
+      "file": "n-snow.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Soft gentle wind over a fresh snowy field, light airy whisper with faint drifting snow hiss, cold quiet winter, no low rumble, no howling storm, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:32"
+    },
+    {
+      "id": "s-airplane",
+      "file": "s-airplane.mp3",
+      "seconds": 12,
+      "cost": 0,
+      "est": 480,
+      "prompt": "Airplane cabin at cruising altitude heard from a passenger seat, steady broadband jet engine roar and air hiss, constant, no announcements, no voices, no beeps, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:22:37"
+    },
+    {
+      "id": "s-train",
+      "file": "s-train.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Inside a night train carriage, rhythmic clickety-clack of wheels over rail joints at steady speed with a low rumble, constant, no horn, no announcements, no voices, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:23:25"
+    },
+    {
+      "id": "s-roof",
+      "file": "s-roof.mp3",
+      "seconds": 15,
+      "cost": 517,
+      "est": 600,
+      "prompt": "Rain on the roof heard from inside a cozy house, muffled soft pattering, steady intensity, no thunder, no dripping gutter, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:23:35"
+    },
+    {
+      "id": "ch-cafe",
+      "file": "ch-cafe.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Busy coffee shop ambience, continuous soft indistinct chatter of many people, occasional cups, saucers and spoons clinking, faint espresso machine in the distance, no clear words, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:23:45"
+    },
+    {
+      "id": "f-keyboard",
+      "file": "f-keyboard.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Person typing on a laptop keyboard nearby in a quiet office, natural steady typing pace with short pauses, soft clicky keys, close perspective, no voices, no mouse clicks, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:23:55"
+    },
+    {
+      "id": "f-library",
+      "file": "f-library.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Quiet library room tone, very soft air, occasional distant page turning and a book gently placed on a table, hushed large hall, no voices, no low rumble, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:03"
+    },
+    {
+      "id": "ch-fire",
+      "file": "ch-fire.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Crackling wood fire in a fireplace, warm steady flames with frequent small crackles and pops, close perspective, no wind, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:12"
+    },
+    {
+      "id": "r-musicbox",
+      "file": "r-musicbox.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Soft music box slowly playing gentle arpeggios in C major, bright delicate metallic tines, warm and calm, continuous notes without silence gaps, no other instruments, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:21"
+    },
+    {
+      "id": "r-warmpad",
+      "file": "r-warmpad.mp3",
+      "seconds": 20,
+      "cost": 1265,
+      "est": 800,
+      "prompt": "Warm ambient synth pad sustaining a C major 7 chord (C, E, G, B), soft lush and slow, no attack, continuous without gaps, no drums, no melody, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:30"
+    },
+    {
+      "id": "m-chimes",
+      "file": "m-chimes.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Pentatonic metal wind chimes gently ringing in a light breeze, sparse random soft strikes, calm outdoor air, no strong wind noise, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:40"
+    },
+    {
+      "id": "clock-tick",
+      "file": "clock-tick.mp3",
+      "seconds": 1,
+      "cost": 0,
+      "est": 40,
+      "prompt": "Single crisp tick of a mechanical wall clock, short bright high click, dry quiet room, no reverb tail, nothing else",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:24:47"
+    },
+    {
+      "id": "heartbeat-beat",
+      "file": "heartbeat-beat.mp3",
+      "seconds": 1,
+      "cost": 0,
+      "est": 40,
+      "prompt": "Single human heartbeat, soft low warm lub-dub thump, close perspective, no background noise, nothing else",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:25:04"
+    },
+    {
+      "id": "bowl-strike",
+      "file": "bowl-strike.mp3",
+      "seconds": 10,
+      "cost": 0,
+      "est": 400,
+      "prompt": "Single strike of a Tibetan singing bowl with a soft mallet, clear resonant ring fading out naturally, quiet room, no other sounds",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:25:12"
+    },
+    {
+      "id": "ch-fire",
+      "file": "ch-fire.v2.mp3",
+      "seconds": 15,
+      "cost": 0,
+      "est": 600,
+      "prompt": "Close crackling campfire with steady roaring flames, continuous dense crackles and frequent pops from burning logs, constant loudness, no wind, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:32:05"
+    },
+    {
+      "id": "ch-birds",
+      "file": "ch-birds.v2.mp3",
+      "seconds": 20,
+      "cost": 0,
+      "est": 800,
+      "prompt": "Dense dawn chorus of many songbirds singing continuously in a forest, overlapping melodic chirps and trills near and far, no wind, no water, no hum, no music, seamless loop",
+      "model": "eleven_text_to_sound_v3",
+      "prompt_influence": 0.7,
+      "at": "2026-12-14T16:32:17"
+    }
+  ]
+}

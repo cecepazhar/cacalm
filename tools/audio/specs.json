@@ -1,0 +1,185 @@
+{
+  "model_id": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.7,
+  "credits_per_second_estimate": 40,
+  "sounds": [
+    {
+      "id": "ch-rain",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 40,
+      "prompt": "Steady gentle rain falling on leaves and soil outdoors, constant even intensity, soft dense droplets, wide stereo, no thunder, no wind gusts, no music, seamless loop"
+    },
+    {
+      "id": "n-storm",
+      "kind": "loop",
+      "seconds": 30,
+      "hpf": 0,
+      "prompt": "Heavy rain downpour with distant thunder rolling far away twice, rain intensity stays constant, no close lightning cracks, no music, seamless loop"
+    },
+    {
+      "id": "ch-waves",
+      "kind": "loop",
+      "seconds": 30,
+      "hpf": 25,
+      "prompt": "Slow calm ocean waves rolling onto a sandy beach, each wave swelling and receding about every 8 seconds, gentle foam hiss, no seagulls, no wind, no music, seamless loop"
+    },
+    {
+      "id": "ch-stream",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 40,
+      "prompt": "Small babbling brook flowing over smooth stones in a forest, continuous gentle trickling and bubbling water, close perspective, no birds, no rain, no music, seamless loop"
+    },
+    {
+      "id": "ch-wind",
+      "kind": "loop",
+      "seconds": 30,
+      "hpf": 40,
+      "prompt": "Soft wind blowing across open grassy hills, smooth airy whoosh with gentle slow gusts, constant overall loudness, no low rumble, no howling, no music, seamless loop"
+    },
+    {
+      "id": "ch-birds",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 150,
+      "prompt": "Dense dawn chorus of many songbirds singing continuously in a forest, overlapping melodic chirps and trills near and far, no wind, no water, no hum, no music, seamless loop"
+    },
+    {
+      "id": "n-crickets",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 200,
+      "prompt": "Many crickets chirping steadily on a warm summer night in a quiet open field, continuous chirping, no frogs, no hum, no music, seamless loop"
+    },
+    {
+      "id": "n-frogs",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 60,
+      "prompt": "Chorus of many frogs croaking around a pond at night, varied croaks near and far, faint insects in the background, no rain, no water splashing, no music, seamless loop"
+    },
+    {
+      "id": "n-jungle",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 60,
+      "prompt": "Tropical rainforest ambience, dense buzzing insects and many varied exotic bird calls at different distances, humid lush atmosphere, no single repeating call, no music, seamless loop"
+    },
+    {
+      "id": "n-cave",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 60,
+      "prompt": "Water drops dripping slowly into a pool inside a large stone cave, sparse irregular drips spread evenly over time, long natural echo, quiet cave air, no music, seamless loop",
+      "lufs": -20.0
+    },
+    {
+      "id": "n-snow",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 60,
+      "prompt": "Soft gentle wind over a fresh snowy field, light airy whisper with faint drifting snow hiss, cold quiet winter, no low rumble, no howling storm, no music, seamless loop"
+    },
+    {
+      "id": "s-fan",
+      "kind": "loop",
+      "seconds": 12,
+      "hpf": 30,
+      "prompt": "Electric bedroom fan running on low speed, steady soft airflow whoosh with faint motor hum, constant, no rattling, no clicks, no music, seamless loop"
+    },
+    {
+      "id": "s-airplane",
+      "kind": "loop",
+      "seconds": 12,
+      "hpf": 30,
+      "prompt": "Airplane cabin at cruising altitude heard from a passenger seat, steady broadband jet engine roar and air hiss, constant, no announcements, no voices, no beeps, no music, seamless loop"
+    },
+    {
+      "id": "s-train",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 30,
+      "prompt": "Inside a night train carriage, rhythmic clickety-clack of wheels over rail joints at steady speed with a low rumble, constant, no horn, no announcements, no voices, no music, seamless loop"
+    },
+    {
+      "id": "s-roof",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 40,
+      "prompt": "Rain on the roof heard from inside a cozy house, muffled soft pattering, steady intensity, no thunder, no dripping gutter, no music, seamless loop"
+    },
+    {
+      "id": "ch-cafe",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 60,
+      "prompt": "Busy coffee shop ambience, continuous soft indistinct chatter of many people, occasional cups, saucers and spoons clinking, faint espresso machine in the distance, no clear words, no music, seamless loop"
+    },
+    {
+      "id": "f-keyboard",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 80,
+      "prompt": "Person typing on a laptop keyboard nearby in a quiet office, natural steady typing pace with short pauses, soft clicky keys, close perspective, no voices, no mouse clicks, no music, seamless loop",
+      "lufs": -20.0
+    },
+    {
+      "id": "f-library",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 60,
+      "prompt": "Quiet library room tone, very soft air, occasional distant page turning and a book gently placed on a table, hushed large hall, no voices, no low rumble, no music, seamless loop",
+      "lufs": -22.0
+    },
+    {
+      "id": "ch-fire",
+      "kind": "loop",
+      "seconds": 15,
+      "hpf": 30,
+      "prompt": "Close crackling campfire with steady roaring flames, continuous dense crackles and frequent pops from burning logs, constant loudness, no wind, no music, seamless loop"
+    },
+    {
+      "id": "r-musicbox",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 80,
+      "prompt": "Soft music box slowly playing gentle arpeggios in C major, bright delicate metallic tines, warm and calm, continuous notes without silence gaps, no other instruments, seamless loop"
+    },
+    {
+      "id": "r-warmpad",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 40,
+      "prompt": "Warm ambient synth pad sustaining a C major 7 chord (C, E, G, B), soft lush and slow, no attack, continuous without gaps, no drums, no melody, seamless loop"
+    },
+    {
+      "id": "m-chimes",
+      "kind": "loop",
+      "seconds": 20,
+      "hpf": 100,
+      "prompt": "Pentatonic metal wind chimes gently ringing in a light breeze, sparse random soft strikes, calm outdoor air, no strong wind noise, no music, seamless loop"
+    },
+    {
+      "id": "clock-tick",
+      "kind": "oneshot",
+      "seconds": 1,
+      "hpf": 200,
+      "prompt": "Single crisp tick of a mechanical wall clock, short bright high click, dry quiet room, no reverb tail, nothing else"
+    },
+    {
+      "id": "heartbeat-beat",
+      "kind": "oneshot",
+      "seconds": 1,
+      "hpf": 25,
+      "prompt": "Single human heartbeat, soft low warm lub-dub thump, close perspective, no background noise, nothing else"
+    },
+    {
+      "id": "bowl-strike",
+      "kind": "oneshot",
+      "seconds": 10,
+      "hpf": 60,
+      "prompt": "Single strike of a Tibetan singing bowl with a soft mallet, clear resonant ring fading out naturally, quiet room, no other sounds"
+    }
+  ]
+}
