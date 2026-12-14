@@ -2,6 +2,7 @@
 // user navigates between Sounds / Focus / Library / Settings.
 
 import { engine } from '$lib/audio/engine';
+import { HYBRID, buildHybrid } from '$lib/audio/hybrid';
 import { SOUND_BY_ID, type Scene } from '$lib/audio/catalog';
 import { isTauri } from '$lib/env';
 import { t } from '$lib/i18n/index.svelte';
@@ -388,26 +389,31 @@ interface SoundEntry {
   file_name: string;
 }
 
+// AI loops (ElevenLabs SFX, Ogg Opus: MP3 padding left a gap per loop in WebKitGTK)
+// shipped under static/audio/ai. Binaural beats,
+// coloured noise, breathing guides, 8D and the 432 Hz drone stay procedural:
+// they need exact frequencies or timing the model cannot produce.
 const AI_SOUND_IDS = [
   'ch-rain', 'n-storm', 'ch-waves', 'ch-stream', 'ch-wind', 'ch-birds',
-  'n-crickets', 'n-frogs', 'n-jungle', 'n-cave', 'n-snow', 'ch-noise',
-  's-pink', 's-white', 's-green', 's-fan', 's-airplane', 's-train',
-  's-heartbeat', 's-roof', 's-delta', 'ch-cafe', 'f-keyboard', 'f-library',
-  'f-clock', 'f-beta', 'f-gamma', 'f-iso', 'ch-fire', 'ch-binaural',
-  'r-breath478', 'r-breathbox', 'r-musicbox', 'r-warmpad', 'ch-spatial',
-  'm-bowl', 'm-chimes', 'm-drone', 'm-theta', 'timer-chime',
+  'n-crickets', 'n-frogs', 'n-jungle', 'n-cave', 'n-snow',
+  's-fan', 's-airplane', 's-train', 's-roof',
+  'ch-cafe', 'f-keyboard', 'f-library',
+  'ch-fire', 'r-musicbox', 'r-warmpad', 'm-chimes',
 ];
 
-/** ElevenLabs-generated loops shipped under static/audio/ai. */
+/** Registers the AI loops and the hybrid sounds (AI one-shot on an exact grid). */
 export function registerAiSounds() {
   if (typeof window === 'undefined') return;
   for (const id of AI_SOUND_IDS) {
     engine.registerCustom(id, () =>
-      fetch(`/audio/ai/${id}.mp3`).then((r) => {
+      fetch(`/audio/ai/${id}.opus`).then((r) => {
         if (!r.ok) throw new Error(`AI audio missing: ${id}`);
         return r.arrayBuffer();
       })
     );
+  }
+  for (const id of Object.keys(HYBRID)) {
+    engine.registerCustom(id, (ctx) => buildHybrid(ctx, id));
   }
 }
 

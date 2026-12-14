@@ -1,5 +1,6 @@
-// Built-in sound catalogue, grouped by purpose. Every entry maps to a
-// procedural generator in generators.ts (no audio files are shipped).
+// Built-in sound catalogue, grouped by purpose. Every entry has a procedural
+// generator in generators.ts; many are overridden by AI recordings or hybrid
+// loops registered in stores/mixer.svelte.ts (registerAiSounds).
 
 export type CategoryId = 'nature' | 'sleep' | 'focus' | 'relax' | 'meditate' | 'mine';
 
