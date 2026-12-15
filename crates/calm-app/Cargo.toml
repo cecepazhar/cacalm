@@ -32,6 +32,11 @@ tauri-plugin-global-shortcut = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
 
+# Native output for the page's Web Audio mix (see src/native_out.rs). Needs the
+# ALSA development files (alsa-lib-devel / libasound2-dev) at build time.
+[target.'cfg(target_os = "linux")'.dependencies]
+cpal.workspace = true
+
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
 windows-core = "0.62"

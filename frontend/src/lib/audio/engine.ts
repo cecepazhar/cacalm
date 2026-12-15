@@ -2,7 +2,11 @@
 // the native backend is intentionally not used, so nothing plays twice.
 //
 // Graph per voice:  BufferSource(loop) → StereoPanner → Gain ─┐
-//                                                           master Gain → Compressor → destination
+//                                                           master Gain → Compressor → output
+//
+// "output" is ctx.destination, except on the Linux desktop app where the mix is
+// handed to a native player (native-out.ts) because WebKitGTK's GStreamer sinks
+// garble it or go silent on Bluetooth.
 //
 // All volume changes are ramped to avoid zipper noise / clicks.
 //
@@ -29,6 +33,7 @@ import {
   wrapOffset,
 } from './recovery';
 import { SOUND_BY_ID } from './catalog';
+import { connectOutput } from './native-out';
 
 /** Every built-in catalogue sound has a procedural generator in generators.ts. */
 const hasGenerator = (id: string) => SOUND_BY_ID.has(id);
@@ -124,7 +129,7 @@ class CalmEngine {
     comp.attack.value = 0.01;
     comp.release.value = 0.3;
     this.master.connect(comp);
-    comp.connect(ctx.destination);
+    void connectOutput(ctx, comp, () => this.ctx === ctx);
     ctx.onstatechange = () => this.onContextState(ctx);
     this.ctxCreatedAt = Date.now();
     this.lastCtxTime = -1;

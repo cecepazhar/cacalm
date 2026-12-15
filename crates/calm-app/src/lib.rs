@@ -4,9 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 pub mod commands;
-#[cfg(target_os = "linux")]
-pub mod linux_audio;
 pub mod memory;
+pub mod native_out;
 pub mod settings;
 pub mod shortcuts;
 pub mod tray;
@@ -93,6 +92,7 @@ pub fn run() {
             }
         })
         .manage(AppState::new())
+        .manage(native_out::NativeOut::default())
         .setup(|app| {
             let handle = app.handle();
             let settings = {
@@ -184,7 +184,9 @@ pub fn run() {
             commands::system_power,
             commands::window_attention,
             commands::backup_write,
-            commands::backup_read
+            commands::backup_read,
+            native_out::native_audio_start,
+            native_out::native_audio_push
         ]);
 
     builder
