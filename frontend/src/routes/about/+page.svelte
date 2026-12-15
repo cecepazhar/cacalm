@@ -4,12 +4,17 @@
   import { t } from '$lib/i18n/index.svelte';
   import { SOUNDS } from '$lib/audio/catalog';
   import { APP_VERSION, BRAND, openExternal } from '$lib/brand';
+  import { openSupportDialog } from '$lib/stores/support.svelte';
 
   const features = [
-    { icon: 'leaf', title: 'about.offlineTitle', desc: 'about.offlineDesc' },
+    { icon: 'leaf', title: 'about.quotaTitle', desc: 'about.quotaDesc' },
+    { icon: 'target', title: 'about.focusTitle', desc: 'about.focusDesc' },
     { icon: 'heart', title: 'about.privacyTitle', desc: 'about.privacyDesc' },
-    { icon: 'grid', title: 'about.platformsTitle', desc: 'about.platformsDesc' },
+    { icon: 'github', title: 'about.openTitle', desc: 'about.openDesc' },
   ];
+
+  const linkBtn =
+    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs border border-[var(--ca-border)] hover:bg-[var(--ca-surface-subtle)]/60';
 </script>
 
 <div class="calm-page">
@@ -39,7 +44,17 @@
     </div>
   </section>
 
-    <section class="grid sm:grid-cols-3 gap-5">
+  <section class="calm-card p-6 sm:p-7 space-y-3">
+    <div class="calm-label">{t('about.storyTitle')}</div>
+    <div class="space-y-3 text-sm leading-relaxed text-[var(--ca-text-secondary)] max-w-2xl">
+      <p>{t('about.story1')}</p>
+      <p>{t('about.story2')}</p>
+      <p class="text-[var(--ca-text-primary)] font-medium">{t('about.story3')}</p>
+    </div>
+    <p class="text-xs text-[var(--ca-text-muted)] pt-1">{t('about.storySign')}</p>
+  </section>
+
+  <section class="grid sm:grid-cols-2 gap-5">
     {#each features as f (f.title)}
       <div class="calm-card p-5 space-y-2">
         <span class="w-9 h-9 rounded-xl flex items-center justify-center bg-[var(--ca-brand)]/10 text-[var(--ca-brand)]">
@@ -52,20 +67,41 @@
   </section>
 
   <div class="grid gap-5 xl:grid-cols-2">
-  <section class="calm-card p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-    <div class="flex-1">
+  <section class="calm-card p-5 space-y-4">
+    <div>
       <div class="calm-label">{t('about.madeBy')}</div>
-      <div class="text-lg font-semibold mt-1">{BRAND.author} · {BRAND.company}</div>
-      <div class="text-xs text-[var(--ca-text-muted)] mt-0.5">© {BRAND.year} {BRAND.authorFull} — {BRAND.company}</div>
-      <div class="text-xs text-[var(--ca-text-muted)]">{t('about.license')}</div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
+        <div>
+          <div class="text-lg font-semibold">{BRAND.company}</div>
+          <div class="text-xs text-[var(--ca-text-muted)]">{t('about.studioDesc')}</div>
+        </div>
+        <button type="button" onclick={() => openExternal(BRAND.companyUrl)} class={linkBtn}>
+          fathforce.com
+          <Icon name="external" size={13} />
+        </button>
+      </div>
     </div>
-    <div class="flex gap-2">
-      <button
-        type="button"
-        onclick={() => openExternal(BRAND.repoUrl)}
-        class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm border border-[var(--ca-border)] hover:bg-[var(--ca-surface-subtle)]/60"
-      >
-        <Icon name="github" size={16} />
+    <div class="border-t border-[var(--ca-border)]/60 pt-4">
+      <div class="calm-label">{t('about.founderLabel')}</div>
+      <div class="text-sm font-semibold mt-1">{BRAND.founder}</div>
+      <div class="text-xs text-[var(--ca-text-muted)]">{t('about.founderRole')}</div>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button type="button" onclick={() => openExternal(BRAND.founderUrl)} class={linkBtn}>
+          cecepazhar.com
+          <Icon name="external" size={13} />
+        </button>
+        <button type="button" onclick={() => openExternal(`mailto:${BRAND.founderEmail}`)} class={linkBtn}>
+          {BRAND.founderEmail}
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-[var(--ca-border)]/60 pt-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-[var(--ca-text-muted)]">© {BRAND.year} {BRAND.authorFull} — {BRAND.company}</div>
+        <div class="text-xs text-[var(--ca-text-muted)]">{t('about.license')}</div>
+      </div>
+      <button type="button" onclick={() => openExternal(BRAND.repoUrl)} class={linkBtn}>
+        <Icon name="github" size={14} />
         {t('about.repo')}
       </button>
     </div>
@@ -80,7 +116,7 @@
     <p class="flex-1 text-sm text-[var(--ca-text-secondary)]">{t('about.supportDesc')}</p>
     <button
       type="button"
-      onclick={() => openExternal(BRAND.supportUrl)}
+      onclick={openSupportDialog}
       class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold bg-rose-500 text-white hover:brightness-110"
     >
       <Icon name="heart" size={15} />

@@ -10,13 +10,15 @@
   import Icon from '$lib/components/Icon.svelte';
   import PlayerBar from '$lib/components/PlayerBar.svelte';
   import PowerCountdown from '$lib/components/PowerCountdown.svelte';
+  import SupportDialog from '$lib/components/SupportDialog.svelte';
   import ImmersiveMode from '$lib/components/ImmersiveMode.svelte';
   import { getModes } from '$lib/stores/modes.svelte';
   import { initTheme } from '$lib/stores/theme.svelte';
   import { getLocale, setLocale, t } from '$lib/i18n/index.svelte';
   import { initMixer, togglePlay, toggleMasterMute } from '$lib/stores/mixer.svelte';
   import { initTimer, toggleTimer, resetTimer, skipPhase } from '$lib/stores/timer.svelte';
-  import { APP_VERSION, BRAND, openExternal } from '$lib/brand';
+  import { APP_VERSION, BRAND } from '$lib/brand';
+  import { openSupportDialog } from '$lib/stores/support.svelte';
   import { finishBoot } from '$lib/boot';
 
   let { children } = $props();
@@ -214,7 +216,7 @@
         <p class="text-[11px] leading-snug text-[var(--ca-text-muted)]">{t('app.by')}</p>
         <button
           type="button"
-          onclick={() => openExternal(BRAND.supportUrl)}
+          onclick={openSupportDialog}
           class="w-full flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-medium text-[var(--ca-text-secondary)] border border-[var(--ca-border)] hover:text-rose-500 hover:border-rose-500/40 transition-colors"
         >
           <Icon name="heart" size={13} />
@@ -244,4 +246,5 @@
     {/key}
   {/if}
   <PowerCountdown />
+  <SupportDialog />
 </div>

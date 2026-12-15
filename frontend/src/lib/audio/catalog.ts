@@ -119,17 +119,6 @@ export interface Scene {
 
 export const SCENES: Scene[] = [
   {
-    id: 'sc-sleep',
-    icon: 'moon',
-    name: { en: 'Deep Sleep', id: 'Tidur Nyenyak' },
-    desc: { en: 'Roof rain, brown noise, delta', id: 'Hujan di atap, brown noise, delta' },
-    mix: [
-      { id: 's-roof', volume: 0.6 },
-      { id: 'ch-noise', volume: 0.3 },
-      { id: 's-delta', volume: 0.15 },
-    ],
-  },
-  {
     id: 'sc-focus',
     icon: 'target',
     name: { en: 'Deep Focus', id: 'Fokus Dalam' },
@@ -138,6 +127,17 @@ export const SCENES: Scene[] = [
       { id: 'ch-rain', volume: 0.5 },
       { id: 'ch-noise', volume: 0.3 },
       { id: 'f-beta', volume: 0.15 },
+    ],
+  },
+  {
+    id: 'sc-sleep',
+    icon: 'moon',
+    name: { en: 'Deep Sleep', id: 'Tidur Nyenyak' },
+    desc: { en: 'Roof rain, brown noise, delta', id: 'Hujan di atap, brown noise, delta' },
+    mix: [
+      { id: 's-roof', volume: 0.6 },
+      { id: 'ch-noise', volume: 0.3 },
+      { id: 's-delta', volume: 0.15 },
     ],
   },
   {

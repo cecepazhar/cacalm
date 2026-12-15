@@ -500,6 +500,9 @@ pub fn set_sound_playing(playing: bool) {
 const ALLOWED_URLS: &[&str] = &[
     "https://github.com/cecepazhar",
     "https://github.com/sponsors/cecepazhar",
+    "https://www.fathforce.com",
+    "https://www.cecepazhar.com",
+    "mailto:hi@cecepazhar.com",
 ];
 
 fn is_allowed_url(url: &str) -> bool {
@@ -558,6 +561,11 @@ mod tests {
         assert!(!super::is_allowed_url("https://evil.example.com"));
         assert!(!super::is_allowed_url("https://github.com/cecepazharX/evil"));
         assert!(!super::is_allowed_url("https://github.com/cecepazhar/x\"&calc"));
+        assert!(super::is_allowed_url("https://www.fathforce.com"));
+        assert!(super::is_allowed_url("https://www.cecepazhar.com"));
+        assert!(super::is_allowed_url("mailto:hi@cecepazhar.com"));
+        assert!(!super::is_allowed_url("https://www.fathforce.com.evil.example"));
+        assert!(!super::is_allowed_url("mailto:hi@cecepazhar.com?body=x"));
     }
 
     #[test]

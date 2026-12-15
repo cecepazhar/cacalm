@@ -1,22 +1,45 @@
 # CACalm
 
-**Free calm & focus soundscapes for Windows, macOS and Linux.**
-Made by **Cecep Azhar · Fathforce**.
+**Your quiet room, anywhere you work.**
+Free calm & focus soundscapes for Windows, macOS and Linux — made by
+**[Fathforce Studio](https://www.fathforce.com)**.
 
-CACalm is a free, offline calm app. Layer nature sounds, steady noise, binaural
-beats and breathing guides into your own mix, then set a sleep timer or pair it
-with a Pomodoro focus timer.
+## Why CACalm exists
+
+> I used to play “rain sounds” videos on YouTube through long coding sessions.
+> My data quota ran out fast, my laptop slowed down, and ads cut into my focus
+> at the worst moments.
+>
+> So I built CACalm: calm sounds that already live on your computer. No
+> internet, no ads, no account. Free, forever.
+>
+> It is the quiet room I was looking for. Now it is yours too.
+>
+> — **Cecep Saeful Azhar Hidayat, ST**, Founder of Fathforce Studio ·
+> [cecepazhar.com](https://www.cecepazhar.com) · hi@cecepazhar.com
+
+## Why it works for focus
+
+- **Saves data, stays light** — every sound is already on your device. No
+  streaming, no data quota spent.
+- **Ready for focus** — a Pomodoro focus timer, work scenes and sounds made for
+  long sessions, not just a playlist.
+- **No ads, no account** — nothing breaks your focus, nothing tracks you.
+- **Free & open source** — free forever, MIT licensed.
 
 ## Features
 
-- **40 soundscapes in 5 categories**, shipped as ElevenLabs-generated audio
-  loops (**Generate by AI**, `eleven_text_to_sound_v3`) bundled in the app —
-  no download at runtime, no internet needed for playback:
+- **39 soundscapes in 5 categories**, all bundled in the app:
   - **Nature**: rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, tropical forest, cave drips, snowy wind
   - **Sleep**: brown, pink, white and green noise, fan, airplane cabin, night train, heartbeat, rain on roof, delta 2 Hz
   - **Focus**: coffee shop, typing, quiet library, ticking clock, beta 14 Hz, gamma 40 Hz, isochronic 10 Hz
-  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, 8D ambient
+  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, music box, warm pad, 8D ambient
   - **Meditate**: singing bowl, wind chimes, 432 Hz drone, theta 6 Hz
+- **How the sounds are made**: ambience (rain, birds, café, fire…) is
+  AI-generated with ElevenLabs and shipped as gapless loops; binaural beats,
+  coloured noise, breathing guides, the 432 Hz drone and 8D ambient are
+  generated on your device for exact frequencies and timing. See
+  [docs/audio-review](docs/audio-review/README.md).
 - **Scenes**: one-tap mixes such as Deep Sleep, Deep Focus, Rainy Café, Calm Shore, Breathe and Meditation
 - **Mixer**: per-sound volume, balance, mute and solo; save your own mixes
 - **Breathing guide**: an on-screen count that stays in sync with the breathing sounds
@@ -67,4 +90,4 @@ Installers for all three platforms are built by the
 
 ## License
 
-MIT © 2026 Cecep Saeful Azhar Hidayat — Fathforce
+MIT © 2026 Cecep Saeful Azhar Hidayat — [Fathforce Studio](https://www.fathforce.com)

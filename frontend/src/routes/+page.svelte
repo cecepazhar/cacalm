@@ -75,6 +75,7 @@
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight">{t(`greeting.${period}`)}{profile.name ? `, ${profile.name}!` : ''}</h1>
+          <p class="text-xs font-medium text-[var(--ca-brand)] mt-0.5">{t('app.tagline')}</p>
           <p class="text-sm text-[var(--ca-text-secondary)] mt-1">
             {t(`greeting.${period}Sub`)}
             {#if !profile.name}
