@@ -1,0 +1,72 @@
+{
+  "model": "eleven_multilingual_v2",
+  "voice": {
+    "name": "user voice (0oIEkKOkHWrfZYoC8e1c)",
+    "id": "0oIEkKOkHWrfZYoC8e1c"
+  },
+  "language": "id",
+  "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true,
+    "speed": 1.0
+  },
+  "lines": [
+    {
+      "id": "l1",
+      "start": 1.0,
+      "end": 6.3,
+      "text": "Dulu, saya kerja ditemani video hujan di YouTube."
+    },
+    {
+      "id": "l2",
+      "start": 6.6,
+      "end": 13.0,
+      "text": "Tapi kuotanya cepat habis, laptop jadi lemot, dan iklan terus memotong fokus."
+    },
+    {
+      "id": "l3",
+      "start": 13.9,
+      "end": 18.2,
+      "text": "Jadi, saya buat CACalm.",
+      "parts": [
+        {
+          "text": "Jadi, saya buat"
+        },
+        {
+          "text": "CACalm.",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "id": "l4",
+      "start": 18.8,
+      "end": 24.1,
+      "text": "Tiga puluh sembilan suara tenang, tersimpan langsung di laptopmu."
+    },
+    {
+      "id": "l5",
+      "start": 24.5,
+      "end": 29.9,
+      "text": "Tanpa internet. Tanpa iklan. Tanpa akun."
+    },
+    {
+      "id": "l6",
+      "start": 30.3,
+      "end": 38.7,
+      "text": "Ruang tenangmu, di mana pun kamu bekerja. Download gratis di cacalm dot fathforce dot com.",
+      "parts": [
+        {
+          "text": "Ruang tenangmu, di mana pun kamu bekerja. Download gratis di"
+        },
+        {
+          "text": "cacalm dot fathforce dot com.",
+          "lang": "en"
+        }
+      ]
+    }
+  ],
+  "en_model": "eleven_flash_v2_5"
+}
