@@ -73,9 +73,17 @@ impl SplashState {
     }
 }
 
+/// Android/iOS tidak bisa membuat jendela kedua; splash desktop dinonaktifkan dan
+/// halaman utama memakai overlay in-page (lihat `overlay_init_script`).
+#[cfg(mobile)]
+pub fn create(_app: &tauri::App) -> bool {
+    false
+}
+
 /// Membuat jendela splash (tersembunyi sampai halamannya selesai dimuat) dan memulai
 /// pengatur waktu min/max. Mengembalikan `false` bila gagal dibuat; pemanggil lalu
 /// menampilkan jendela utama seperti biasa (overlay in-page di app.html jadi fallback).
+#[cfg(desktop)]
 pub fn create(app: &tauri::App) -> bool {
     let handle = app.handle().clone();
     app.manage(SplashState::default());
@@ -147,6 +155,34 @@ pub fn create(app: &tauri::App) -> bool {
 
 fn info_name(app: &tauri::App) -> String {
     app.package_info().name.clone()
+}
+
+/// Konfigurasi splash overlay untuk mobile. Disuntikkan sebelum paint pertama agar
+/// overlay memakai nama, versi, tagline, footer, timing dan animasi yang sama dengan
+/// kartu splash desktop—tanpa jendela kedua (tidak didukung Android).
+#[cfg(mobile)]
+pub fn overlay_init_script() -> String {
+    let pairs = [
+        ("name", "CACalm".to_string()),
+        ("version", env!("CARGO_PKG_VERSION").to_string()),
+        ("tagline", TAGLINE.to_string()),
+        ("brand", BRAND.to_string()),
+        ("by", BY.to_string()),
+        ("radius", RADIUS.to_string()),
+        ("pad", SHADOW_PAD.to_string()),
+        ("mode", "overlay".to_string()),
+    ];
+    let query = pairs
+        .iter()
+        .map(|(k, v)| format!("{k}={}", encode(v)))
+        .collect::<Vec<_>>()
+        .join("&");
+    format!(
+        "window.__cacalmSplash={{mode:\"overlay\",minMs:{MIN_MS},maxMs:{MAX_MS},enabled:true,width:{},height:{},query:{:?}}};document.addEventListener('DOMContentLoaded',function(){{var c=window.__cacalmSplash;var q=new URLSearchParams(c.query);var v=q.get('version');var n=document.querySelector('#boot-splash .bs-name');if(n&&v&&!document.getElementById('boot-ver')){{var b=document.createElement('span');b.id='boot-ver';b.textContent='v'+v.replace(/^v/,'');b.style.cssText='margin-left:8px;font:11px/1 ui-monospace,SFMono-Regular,monospace;color:#71717a;border:1px solid rgba(127,127,127,.3);padding:2px 7px;border-radius:999px;vertical-align:middle';n.appendChild(b);}}var s=document.getElementById('boot-sub');if(s){{var tg=q.get('tagline');if(tg)s.textContent=tg;}}var f=document.getElementById('boot-by');if(f)f.innerHTML=q.get('by')+'<br>www.fathforce.com';}});",
+        WIDTH + SHADOW_PAD * 2,
+        HEIGHT + SHADOW_PAD * 2,
+        query
+    )
 }
 
 /// Dipanggil dari `on_page_load` saat splash.html selesai dimuat: tampilkan splash.

@@ -1,5 +1,8 @@
+#[cfg(desktop)]
 use crate::commands::TimerSnapshot;
+#[cfg(desktop)]
 use crate::settings::AppSettings;
+#[cfg(desktop)]
 use tauri::{
     menu::MenuBuilder,
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -84,6 +87,7 @@ impl TrayState {
     }
 }
 
+#[cfg(desktop)]
 pub fn setup_tray<R: Runtime>(
     app: &AppHandle<R>,
     settings: &AppSettings,
@@ -145,18 +149,40 @@ pub fn setup_tray<R: Runtime>(
     Ok(())
 }
 
+#[cfg(desktop)]
 pub fn set_tray_visible<R: Runtime>(app: &AppHandle<R>, visible: bool) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let _ = tray.set_visible(visible);
     }
 }
 
+#[cfg(desktop)]
 pub fn update_tray_tooltip<R: Runtime>(app: &AppHandle<R>, snapshot: &TimerSnapshot) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let mut state = TrayState::new(true);
         state.update_from_snapshot(&snapshot.phase, snapshot.remaining, snapshot.paused);
         let _ = tray.set_tooltip(Some(state.format_tooltip()));
     }
+}
+
+/// Mobile (Android/iOS) tidak memiliki system tray; fungsi-fungsi ini dipertahankan
+/// sebagai no-op agar command dan setup aplikasi tidak perlu dicabang-dua.
+#[cfg(mobile)]
+pub fn setup_tray<R: tauri::Runtime>(
+    _app: &tauri::AppHandle<R>,
+    _settings: &crate::settings::AppSettings,
+) -> Result<(), Box<dyn std::error::Error>> {
+    Ok(())
+}
+
+#[cfg(mobile)]
+pub fn set_tray_visible<R: tauri::Runtime>(_app: &tauri::AppHandle<R>, _visible: bool) {}
+
+#[cfg(mobile)]
+pub fn update_tray_tooltip<R: tauri::Runtime>(
+    _app: &tauri::AppHandle<R>,
+    _snapshot: &crate::commands::TimerSnapshot,
+) {
 }
 
 #[cfg(test)]

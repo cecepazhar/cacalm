@@ -1,5 +1,7 @@
 use crate::settings::AppSettings;
+#[cfg(desktop)]
 use tauri::{AppHandle, Runtime};
+#[cfg(desktop)]
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,6 +68,7 @@ impl ShortcutModel {
     }
 }
 
+#[cfg(desktop)]
 pub fn register_global_shortcuts<R: Runtime>(
     app: &AppHandle<R>,
     settings: &AppSettings,
@@ -106,9 +109,22 @@ pub fn register_global_shortcuts<R: Runtime>(
     Ok(())
 }
 
+#[cfg(desktop)]
 pub fn unregister_global_shortcuts<R: Runtime>(app: &AppHandle<R>) {
     let _ = app.global_shortcut().unregister_all();
 }
+
+/// Android/iOS tidak mendukung shortcut global; no-op menjaga command tetap seragam.
+#[cfg(mobile)]
+pub fn register_global_shortcuts<R: tauri::Runtime>(
+    _app: &tauri::AppHandle<R>,
+    _settings: &AppSettings,
+) -> Result<(), Box<dyn std::error::Error>> {
+    Ok(())
+}
+
+#[cfg(mobile)]
+pub fn unregister_global_shortcuts<R: tauri::Runtime>(_app: &tauri::AppHandle<R>) {}
 
 #[cfg(test)]
 mod tests {

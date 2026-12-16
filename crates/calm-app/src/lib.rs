@@ -63,37 +63,58 @@ impl Default for AppState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        // A second launch focuses the running CACalm instead of starting another audio engine.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            open_main_window(app);
-        }))
-        // Remembers size, position and maximized state. First launch uses tauri.conf.json
-        // (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
-        // has painted, so the user never sees a blank WebView.
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        & !tauri_plugin_window_state::StateFlags::VISIBLE,
-                )
-                // Jendela splash tidak boleh mengubah/menyimpan state jendela utama.
-                .with_denylist(&[splash::LABEL])
-                .build(),
-        )
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default();
+
+    // Plugin desktop tidak tersedia di Android (target hanya mendeklarasikan
+    // dependency-plugin ini untuk windows/linux/macos).
+    #[cfg(desktop)]
+    {
+        builder = builder
+            .plugin(tauri_plugin_dialog::init())
+            .plugin(tauri_plugin_fs::init())
+            .plugin(tauri_plugin_process::init())
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            // A second launch focuses the running CACalm instead of starting another audio engine.
+            .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+                open_main_window(app);
+            }))
+            // Remembers size, position and maximized state. First launch uses tauri.conf.json
+            // (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
+            // has painted, so the user never sees a blank WebView.
+            .plugin(
+                tauri_plugin_window_state::Builder::default()
+                    .with_state_flags(
+                        tauri_plugin_window_state::StateFlags::all()
+                            & !tauri_plugin_window_state::StateFlags::VISIBLE,
+                    )
+                    // Jendela splash tidak boleh mengubah/menyimpan state jendela utama.
+                    .with_denylist(&[splash::LABEL])
+                    .build(),
+            );
+    }
+
+    // Android punya satu WebView: splash berjalan sebagai overlay di halaman utama.
+    // Suntik konfigurasi (nama, versi, tagline, footer, timing) sebelum paint pertama.
+    #[cfg(mobile)]
+    {
+        builder = builder.append_invoke_initialization_script(splash::overlay_init_script());
+    }
+
+    #[cfg(desktop)]
+    {
         // Splash.html yang selesai dimuat baru ditampilkan (tanpa kilatan kosong).
         // Jendela utama dibuka oleh splash.rs setelah frontend siap / timeout maksimal.
-        .on_page_load(|webview, payload| {
+        builder = builder.on_page_load(|webview, payload| {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
                 && webview.label() == splash::LABEL
             {
                 splash::page_loaded(webview.app_handle());
             }
-        })
+        });
+    }
+
+    builder = builder
         .manage(AppState::new())
         .manage(native_out::NativeOut::default())
         .setup(|app| {

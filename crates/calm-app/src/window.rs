@@ -1,4 +1,8 @@
-use tauri::{Manager, WebviewWindow, WebviewWindowBuilder};
+use tauri::WebviewWindow;
+#[cfg(desktop)]
+use tauri::WebviewWindowBuilder;
+#[cfg(mobile)]
+use tauri::Manager;
 
 /// Argumen Chromium untuk SEMUA webview aplikasi. Jendela splash dan jendela utama
 /// wajib memakai argumen yang sama persis (satu environment WebView per aplikasi).
@@ -14,6 +18,7 @@ pub fn browser_args(app: &tauri::App) -> Option<String> {
 /// `splash_window`: splash berjalan di jendela terpisah, jadi jendela utama dibuat
 /// tersembunyi dan baru tampil saat splash selesai (lihat `splash.rs`).
 /// Tanpa splash, jendela utama langsung ditampilkan dan overlay in-page jadi fallback.
+#[cfg(desktop)]
 pub fn create_main_window(app: &tauri::App, splash_window: bool) -> tauri::Result<WebviewWindow> {
     let config = app
         .config()
@@ -34,6 +39,20 @@ pub fn create_main_window(app: &tauri::App, splash_window: bool) -> tauri::Resul
     if !splash_window {
         let _ = window.show();
     }
+    crate::memory::install(&window);
+    Ok(window)
+}
+
+/// Android/iOS: Tauri membuat satu window dari tauri.conf.json saat startup.
+/// Karena konfigurasi desktop menyimpan `visible: false` untuk menunggu splash
+/// native, pastikan window utama ditampilkan — overlay in-page yang menutupi
+/// masa boot (lihat `splash::overlay_init_script`).
+#[cfg(mobile)]
+pub fn create_main_window(app: &tauri::App, _splash_window: bool) -> tauri::Result<WebviewWindow> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or(tauri::Error::WindowNotFound)?;
+    let _ = window.show();
     crate::memory::install(&window);
     Ok(window)
 }

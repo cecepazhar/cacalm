@@ -45,6 +45,7 @@ pub fn toggle_timer_state<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Resul
 /// Show and focus the main window (used by tray "Open App" / shortcut).
 pub fn open_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(win) = app.get_webview_window("main") {
+        #[cfg(desktop)]
         let _ = win.unminimize();
         let _ = win.show();
         let _ = win.set_focus();
