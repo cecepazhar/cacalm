@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 pub mod commands;
+pub mod splash;
+pub mod window;
 pub mod memory;
 pub mod native_out;
 pub mod settings;
@@ -79,16 +81,17 @@ pub fn run() {
                     tauri_plugin_window_state::StateFlags::all()
                         & !tauri_plugin_window_state::StateFlags::VISIBLE,
                 )
+                // Jendela splash tidak boleh mengubah/menyimpan state jendela utama.
+                .with_denylist(&[splash::LABEL])
                 .build(),
         )
-        // Show the (hidden) main window once its first page — the splash — has loaded.
+        // Splash.html yang selesai dimuat baru ditampilkan (tanpa kilatan kosong).
+        // Jendela utama dibuka oleh splash.rs setelah frontend siap / timeout maksimal.
         .on_page_load(|webview, payload| {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
-                && webview.label() == "main"
+                && webview.label() == splash::LABEL
             {
-                let window = webview.window();
-                let _ = window.show();
-                let _ = window.set_focus();
+                splash::page_loaded(webview.app_handle());
             }
         })
         .manage(AppState::new())
@@ -104,16 +107,10 @@ pub fn run() {
                     .unwrap_or_default()
             };
 
-            // Fallback: show the window even if the page-load event never arrives.
-            if let Some(window) = handle.get_webview_window("main") {
-                memory::install(&window);
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_millis(2500)).await;
-                    if !window.is_visible().unwrap_or(true) {
-                        let _ = window.show();
-                    }
-                });
-            }
+            // Splash lebih dulu (muncul lebih cepat), lalu jendela utama yang tetap
+            // tersembunyi sampai splash selesai atau batas maksimal tercapai.
+            let splash_window = splash::create(app);
+            window::create_main_window(app, splash_window)?;
 
             if let Err(e) = tray::setup_tray(handle, &settings) {
                 eprintln!("Failed to setup system tray: {e}");
@@ -127,6 +124,10 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // Close-to-tray hanya berlaku untuk jendela utama, bukan kartu splash.
+            if window.label() != "main" {
+                return;
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let app = window.app_handle();
                 let state = app.state::<AppState>();
@@ -175,6 +176,8 @@ pub fn run() {
             commands::open_external,
             commands::set_sound_playing,
             commands::window_start_dragging,
+            commands::splash_ready,
+            commands::splash_step,
             commands::window_minimize,
             commands::window_maximize,
             commands::window_close,

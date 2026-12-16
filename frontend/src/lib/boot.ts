@@ -1,7 +1,14 @@
-// Drives the boot splash defined inline in app.html (same pattern as CAPost). The splash
-// stays up while CACalm warms up — at least MIN_MS so it never flickers, never more than
-// MAX_MS (app.html also enforces a hard cap, so a stuck promise can't keep anyone waiting).
+// Drives the boot splash. The native CAFramework-style splash window is built in
+// crates/calm-app/src/splash.rs; the in-page splash in app.html remains as the
+// fallback/overlay (browser preview, or if the native window cannot be created).
+//
+// - Desktop, mode "window": steps are forwarded to the native card via
+//   splash_step; when warm-up finishes we call splash_ready and Rust shows the
+//   main window after the splash's min_ms (never later than max_ms).
+// - Overlay mode: the existing in-page splash is driven directly, including the
+//   audio warm-up steps, with its own min/max timing.
 
+import { invoke } from '@tauri-apps/api/core';
 import { engine } from '$lib/audio/engine';
 import { getMixer } from '$lib/stores/mixer.svelte';
 import { t } from '$lib/i18n/index.svelte';
@@ -9,7 +16,14 @@ import { t } from '$lib/i18n/index.svelte';
 const MIN_MS = 900;
 const MAX_MS = 3500;
 
-type BootApi = { start: number; step: (text: string, pct?: number) => void; done: () => void };
+type SplashMode = 'window' | 'overlay';
+type SplashConfig = { mode: SplashMode; minMs: number; maxMs: number; enabled: boolean };
+type BootApi = {
+  start: number;
+  config?: SplashConfig;
+  step: (text: string, pct?: number) => void;
+  done: () => void;
+};
 const api = (): BootApi | undefined =>
   typeof window !== 'undefined' ? (window as unknown as { __cacalmBoot?: BootApi }).__cacalmBoot : undefined;
 
@@ -20,6 +34,10 @@ const frame = () =>
     new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
     sleep(120),
   ]);
+
+const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+const call = (cmd: string, args?: Record<string, unknown>) =>
+  isTauri() ? invoke(cmd, args).catch(() => undefined) : Promise.resolve();
 
 async function warmUp(step: BootApi['step']) {
   step(t('boot.prefs'), 25);
@@ -54,8 +72,28 @@ export async function finishBoot(): Promise<void> {
   const boot = api();
   if (!boot || finished) return;
   finished = true;
-  await Promise.race([warmUp(boot.step), sleep(MAX_MS)]);
-  const elapsed = performance.now() - boot.start;
-  if (elapsed < MIN_MS) await sleep(MIN_MS - elapsed);
+
+  const cfg = boot.config ?? { mode: 'overlay' as SplashMode, minMs: MIN_MS, maxMs: MAX_MS, enabled: true };
+  const windowMode = cfg.mode === 'window';
+  // Keep native steps sequential so labels never arrive out of order.
+  let chain: Promise<unknown> = Promise.resolve();
+  const step: BootApi['step'] = (text, pct) => {
+    if (windowMode) chain = chain.then(() => call('splash_step', { text, pct }));
+    else boot.step(text, pct);
+  };
+
+  await Promise.race([warmUp(step), sleep(cfg.maxMs)]);
+
+  if (windowMode) {
+    boot.done();
+    await chain;
+    // Rust holds the splash until min_ms, then shows the main window.
+    await call('splash_ready');
+    return;
+  }
+  if (cfg.enabled) {
+    const elapsed = performance.now() - boot.start;
+    if (elapsed < cfg.minMs) await sleep(cfg.minMs - elapsed);
+  }
   boot.done();
 }

@@ -63,12 +63,18 @@
       </div>
       <div class="bs-track"><div class="bs-bar" id="boot-bar"></div></div>
       <div class="bs-step" id="boot-step">Starting…</div>
-      <div class="bs-by" id="boot-by">by Fathforce Studio</div>
+      <div class="bs-by" id="boot-by">Cecep Azhar - Founder Fathforce Studio<br />www.fathforce.com</div>
     </div>
     <script>
-      // Progress creeps toward 90% on its own; the app reports real steps through
-      // __cacalmBoot.step() and finishes with __cacalmBoot.done(). Hard cap: 4 s.
+      // Fallback/overlay saat jendela splash native gagal dibuat. Mode "window"
+      // disuntikkan Rust lewat initialization_script (crates/calm-app/src/splash.rs):
+      // kartu native tampil di jendela terpisah, overlay polos ini hanya menutupi
+      // halaman sebelum jendela utama siap. Tanpa Tauri (vite dev) pakai mode overlay.
       (function () {
+        var cfg = window.__cacalmSplash || {
+          mode: 'overlay', minMs: 3000, maxMs: 5000, enabled: true,
+          width: 616, height: 396
+        };
         var bar = document.getElementById('boot-bar');
         var label = document.getElementById('boot-step');
         var splash = document.getElementById('boot-splash');
@@ -76,7 +82,6 @@
           var lang = localStorage.getItem('cacalm_locale') || (navigator.language || '').slice(0, 2);
           if (lang === 'id') {
             document.getElementById('boot-sub').textContent = 'Ruang tenangmu, di mana pun kamu bekerja.';
-            document.getElementById('boot-by').textContent = 'oleh Fathforce Studio';
             label.textContent = 'Memulai…';
           }
         } catch (e) {}
@@ -95,10 +100,12 @@
         }
         window.__cacalmBoot = {
           start: performance.now(),
+          config: cfg,
           step: function (text, p) { if (label && text) label.textContent = text; if (typeof p === 'number') set(p); },
           done: done
         };
-        setTimeout(done, 4000);
+        // Batas keras: jangan pernah menahan pengguna lebih lama dari max_ms (+ jeda kecil).
+        setTimeout(done, (cfg.maxMs || 5000) + 800);
       })();
     </script>
     <div style="display: contents">%sveltekit.body%</div>

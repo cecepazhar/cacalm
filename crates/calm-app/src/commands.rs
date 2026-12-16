@@ -51,6 +51,19 @@ pub fn open_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     }
 }
 
+/// Splash: frontend jendela utama sudah siap dipakai. Rust yang menentukan kapan
+/// jendela utama tampil (minimal `min_ms`, maksimal `max_ms` sejak splash terlihat).
+#[tauri::command]
+pub fn splash_ready(app: tauri::AppHandle) {
+    crate::splash::ready(&app);
+}
+
+/// Splash: teruskan langkah boot (teks + persen 0-100) ke kartu splash.
+#[tauri::command]
+pub fn splash_step(app: tauri::AppHandle, text: String, pct: Option<f64>) {
+    crate::splash::step(&app, &text, pct);
+}
+
 #[tauri::command]
 pub fn get_timer_snapshot(state: tauri::State<'_, AppState>) -> Result<TimerSnapshot, String> {
     let timer = state.timer.lock().map_err(|e| e.to_string())?;
