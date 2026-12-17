@@ -3,3 +3,4 @@
 9846333f8b3c6aff5889bb2ea3ca4a3cd9f9eae50227ce69b2b7be0b0a14ffa4  CACalm_1.1.13_amd64.AppImage
 50eec934169b0bf096a6974b418af2db4daa0fc523c7bec3282559747e543e1f  CACalm_1.1.13_android-arm64.apk
 304c9d87362da95fd7eac88a1f328857ebf8648d84cda03efb73d7556964594c  CACalm_1.1.13_x64-setup.exe
+f0d865deb72ae8df2ecbbd3a183aaf486c4f652e29ceb1e38e281b609cfded72  CACalm_1.1.13_x64-portable.zip
