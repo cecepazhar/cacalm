@@ -1,0 +1,131 @@
+name: Sign Windows release assets
+
+# Tandatangani aset Windows (.exe installer, .exe di dalam zip portable) pada rilis GitHub.
+#
+# Secret wajib di repository (Settings - Secrets and variables - Actions):
+#   SIGNING_PFX_BASE64    = isi file sertifikat .pfx (Code Signing) dalam base64
+#   SIGNING_PFX_PASSWORD  = password PFX
+# Variable opsional:
+#   SIGNING_TIMESTAMP_URL = default: http://timestamp.digicert.com
+#
+# Cara pakai: Actions - "Sign Windows release assets" - Run workflow
+#   tag    = v1.1.13
+#   assets = CACalm_1.1.13_x64-setup.exe,CACalm_1.1.13_x64-portable.zip
+#
+# Catatan: yang ditandatangani adalah installer NSIS (stub) dan calm-app.exe di zip
+# portable. File calm-app.exe di dalam installer NSIS tidak diubah; untuk
+# penandatanganan penuh, tanda tangani binary sebelum NSIS dipack saat build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag rilis, mis. v1.1.13'
+        required: true
+        default: 'v1.1.13'
+      assets:
+        description: 'Aset dipisah koma (.exe atau .zip berisi .exe)'
+        required: true
+        default: 'CACalm_1.1.13_x64-setup.exe,CACalm_1.1.13_x64-portable.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    name: Sign & replace Windows assets
+    runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      ASSETS: ${{ inputs.assets }}
+      PFX_B64: ${{ secrets.SIGNING_PFX_BASE64 }}
+      PFX_PASS: ${{ secrets.SIGNING_PFX_PASSWORD }}
+      TS_URL: ${{ vars.SIGNING_TIMESTAMP_URL || 'http://timestamp.digicert.com' }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+
+    steps:
+      - name: Cek secret
+        shell: pwsh
+        run: |
+          if (-not $env:PFX_B64) { throw "Secret SIGNING_PFX_BASE64 belum diset" }
+          if (-not $env:PFX_PASS) { throw "Secret SIGNING_PFX_PASSWORD belum diset" }
+
+      - name: Siapkan signtool dan sertifikat
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $tool) { throw "signtool.exe tidak ditemukan di runner" }
+          Add-Content -Path $env:GITHUB_PATH -Value (Split-Path $tool.FullName)
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\signing.pfx", [Convert]::FromBase64String($env:PFX_B64))
+
+      - name: Download aset dari release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path assets -Force | Out-Null
+          foreach ($name in ($env:ASSETS -split ',')) {
+            $name = $name.Trim()
+            if (-not $name) { continue }
+            if ($name -notmatch '\.(exe|zip)$') { throw "Tipe aset tidak didukung: $name" }
+            gh release download $env:TAG --repo $env:REPO --pattern $name --dir assets --clobber
+          }
+          if (-not (Get-ChildItem assets\*.exe, assets\*.zip -ErrorAction SilentlyContinue)) {
+            throw "Tidak ada aset yang terunduh"
+          }
+
+      - name: Tanda tangani file .exe
+        shell: pwsh
+        run: |
+          foreach ($f in Get-ChildItem assets\*.exe -ErrorAction SilentlyContinue) {
+            signtool sign /f "$env:RUNNER_TEMP\signing.pfx" /p $env:PFX_PASS /fd SHA256 /tr $env:TS_URL /td SHA256 $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Gagal menandatangani $($f.Name)" }
+            signtool verify /pa $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Verifikasi gagal: $($f.Name)" }
+          }
+
+      - name: Tanda tangani isi zip portable
+        shell: pwsh
+        run: |
+          foreach ($z in Get-ChildItem assets\*.zip -ErrorAction SilentlyContinue) {
+            $tmp = Join-Path $env:RUNNER_TEMP ("portable-" + [guid]::NewGuid().ToString())
+            Expand-Archive -Path $z.FullName -DestinationPath $tmp -Force
+            $inner = @(Get-ChildItem $tmp -Recurse -Filter *.exe)
+            if ($inner.Count -eq 0) { throw "Tidak ada .exe di dalam $($z.Name)" }
+            foreach ($f in $inner) {
+              signtool sign /f "$env:RUNNER_TEMP\signing.pfx" /p $env:PFX_PASS /fd SHA256 /tr $env:TS_URL /td SHA256 $f.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Gagal menandatangani isi $($z.Name)" }
+              signtool verify /pa $f.FullName
+            }
+            Remove-Item $z.FullName -Force
+            Compress-Archive -Path (Join-Path $tmp '*') -DestinationPath $z.FullName -CompressionLevel Optimal
+          }
+
+      - name: Perbarui SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          gh release download $env:TAG --repo $env:REPO --pattern '*SHA256SUMS.txt' --dir assets --clobber
+          $sum = Get-ChildItem assets\*SHA256SUMS.txt -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $sum) { throw "SHA256SUMS.txt tidak ditemukan di release" }
+          $lines = @(Get-Content $sum.FullName)
+          foreach ($f in @(Get-ChildItem assets\*.exe) + @(Get-ChildItem assets\*.zip)) {
+            $hash = (Get-FileHash -Algorithm SHA256 $f.FullName).Hash.ToLower()
+            $pattern = '\s' + [regex]::Escape($f.Name) + '$'
+            $found = $false
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match $pattern) { $lines[$i] = "$hash  $($f.Name)"; $found = $true }
+            }
+            if (-not $found) { $lines += "$hash  $($f.Name)" }
+          }
+          Set-Content -Path $sum.FullName -Value $lines -Encoding ascii
+
+      - name: Upload aset yang sudah ditandatangani
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem assets\*.exe, assets\*.zip, assets\*SHA256SUMS.txt | ForEach-Object { $_.FullName })
+          gh release upload $env:TAG $files --repo $env:REPO --clobber
+
+      - name: Bersihkan sertifikat
+        if: always()
+        shell: pwsh
+        run: Remove-Item "$env:RUNNER_TEMP\signing.pfx" -Force -ErrorAction SilentlyContinue
