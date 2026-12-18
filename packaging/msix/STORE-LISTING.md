@@ -35,19 +35,24 @@ CACalm turns your computer into a quiet room — wherever you work, study, or re
 
 Mix 39 soundscapes (rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, cave drips, brown/pink/white/green noise and more), layer binaural beats, follow a breathing guide, and run a Pomodoro focus timer or a sleep timer — all fully offline.
 
-HIGHLIGHTS
-• 39 soundscapes, each with its own volume
-• 8 curated scenes: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
-• 5 immersive full-screen modes: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
-• Binaural beats, breathing guide (4-7-8), Pomodoro timer, sleep timer
-• Save your own mixes
-• Tray mode, global shortcuts, 2 themes (light/dark)
-• English and Bahasa Indonesia
+Choose one of 8 curated scenes (Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin) or step into an immersive full-screen mode with sound, light and a timer.
 
-PRIVATE BY DESIGN
-No account. No ads. No analytics. No internet connection required. Your settings stay on your device.
+Private by design: no account, no ads, no analytics, no internet connection required. Your settings stay on your device.
 
 CACalm is free, by Fathforce Studio — www.fathforce.com
+
+### Product features (EN — one per line, max 20, each <= 200 chars)
+
+1. 39 soundscapes — rain, thunderstorm, ocean waves, stream, wind, forest, crickets, noise and more
+2. 8 curated scenes: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
+3. 5 immersive full-screen modes: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
+4. Binaural beats and isochronic tones: delta, theta, alpha, beta, gamma
+5. 4-7-8 breathing guide
+6. Pomodoro focus timer: 25 min focus, 5 min break, long break every 4 sessions
+7. Sleep timer with gentle fade-out
+8. Mix sounds freely with per-sound volume, and save your own mixes
+9. Works fully offline — no account, no ads, no analytics
+10. Tray playback, global shortcuts, light & dark theme, English & Indonesian
 
 ### Description (ID)
 
