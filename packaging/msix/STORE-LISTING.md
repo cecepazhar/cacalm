@@ -132,3 +132,19 @@ as MSIX. CACalm needs full-trust only to write its own settings file under
 5. Store listings — bagian 3 (EN + ID, upload screenshots)
 6. Submission options — bagian 4
 7. Submit for certification
+
+## 5. Supplemental fields (bottom of Store listing page)
+
+All optional — fill these to strengthen the listing.
+
+| Field | English (United States) | Indonesian (Indonesia) |
+|---|---|---|
+| Short title | CACalm | CACalm |
+| Long title | CACalm — Ambient Sound Mixer & Focus Timer | CACalm — Mixer Suara Alam & Focus Timer |
+| Short description | Free offline calm & focus: 39 soundscapes, binaural beats, Pomodoro focus timer and sleep timer. No account, no ads. | Tenang & fokus offline: 39 suara alam, binaural beats, Pomodoro focus timer, dan sleep timer. Tanpa akun, tanpa iklan. |
+| Keywords | nature sounds, rain sounds, white noise, brown noise, ambient mixer, binaural beats, focus timer, pomodoro, sleep sounds, relaxation, meditation, suara hujan | suara alam, suara hujan, white noise, brown noise, mixer suara, binaural beats, focus timer, pomodoro, pengantar tidur, relaksasi, meditasi, nature sounds |
+| Copyright and trademark info | © 2026 Cecep Saeful Azhar Hidayat — Fathforce Studio | same |
+| Additional license terms | MIT License — https://github.com/cecepazhar/cacalm/blob/main/LICENSE | same |
+| Developed by | Fathforce Studio | Fathforce Studio |
+
+Skip entirely (Xbox / optional art): Windows and Xbox 16:9 hero, Xbox images (9:16 poster, 1:1 box art, etc.), Trailers.
