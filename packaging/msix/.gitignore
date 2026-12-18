@@ -1,0 +1,10 @@
+# generated / staging
+dist/
+out/
+appxmanifest.xml
+devcert.pfx
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.log
