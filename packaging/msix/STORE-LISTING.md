@@ -58,21 +58,30 @@ CACalm is free, by Fathforce Studio — www.fathforce.com
 
 CACalm mengubah komputer Anda menjadi ruang yang tenang — di mana pun Anda bekerja, belajar, atau beristirahat.
 
-Campurkan 39 suara alam (hujan, badai petir, ombak, sungai, angin, burung hutan, jangkrik, katak, tetesan gua, brown/pink/white/green noise, dan lainnya), tambahkan binaural beats, ikuti panduan pernapasan, lalu jalankan Pomodoro atau sleep timer — semuanya sepenuhnya offline.
+Campurkan 39 suara alam (hujan, badai petir, ombak, sungai, angin, burung hutan, jangkrik, katak, tetesan gua, brown/pink/white/green noise, dan lainnya), tambahkan binaural beats, ikuti panduan pernapasan, lalu jalankan Pomodoro focus timer atau sleep timer — semuanya sepenuhnya offline.
 
-HIGHLIGHTS
-• 39 soundscape dengan volume masing-masing
-• 8 skenario pilihan: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
-• 5 mode layar penuh: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
-• Binaural beats, panduan napas 4-7-8, Pomodoro timer, sleep timer
-• Simpan campuran suara Anda sendiri
-• Mode tray, shortcut global, 2 tema (terang/gelap)
-• Bahasa Inggris dan Bahasa Indonesia
+Pilih satu dari 8 skenario pilihan (Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin) atau masuk ke mode layar penuh imersif dengan suara, cahaya, dan timer.
 
-PRIVAT
-Tanpa akun, tanpa iklan, tanpa analitik, tanpa koneksi internet. Pengaturan tersimpan di perangkat Anda.
+Privat sejak awal: tanpa akun, tanpa iklan, tanpa analitik, tanpa koneksi internet. Pengaturan Anda tersimpan di perangkat Anda.
 
 CACalm gratis, dari Fathforce Studio — www.fathforce.com
+
+### Product features (ID — satu baris per kolom, maks 20)
+
+1. 39 soundscape — hujan, badai petir, ombak, sungai, angin, hutan, jangkrik, noise, dan lainnya
+2. 8 skenario pilihan: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
+3. 5 mode layar penuh imersif: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
+4. Binaural beats dan isochronic tones: delta, theta, alpha, beta, gamma
+5. Panduan pernapasan 4-7-8
+6. Pomodoro focus timer: 25 menit fokus, 5 menit istirahat, long break tiap 4 sesi
+7. Sleep timer dengan fade-out lembut
+8. Campur suara bebas dengan volume per suara, dan simpan campuran Anda sendiri
+9. Bekerja sepenuhnya offline — tanpa akun, tanpa iklan, tanpa analitik
+10. Pemutaran di tray, shortcut global, tema terang & gelap, English & Indonesian
+
+### What's new (ID)
+
+Rilis pertama di Microsoft Store — CACalm 1.1.13: 39 soundscape, 8 skenario, 5 mode imersif, binaural beats, panduan napas, Pomodoro focus timer, dan sleep timer.
 
 ### Short description (EN, if asked)
 
