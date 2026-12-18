@@ -1,0 +1,120 @@
+# CACalm — Partner Center submission content
+
+Everything to paste into Partner Center for CACalm (Store ID 9N3NCPBHLJS9).
+Identity: Name `Fathforce.CACalm`, Publisher `CN=984420F1-4D9D-45F9-9043-9A8A99AB061A`,
+PublisherDisplayName `Fathforce`.
+
+## 1. Properties
+
+| Field | Value |
+|---|---|
+| Category | Multimedia |
+| Subcategory | Music |
+| Privacy policy URL | https://github.com/cecepazhar/cacalm/blob/main/PRIVACY.md |
+| Support contact | https://cecepazhar.com |
+| Support email | hi@cecepazhar.com |
+| Phone | (kosongkan) |
+| Website | https://fathforce.com |
+| System requirements (EN) | Windows 10 version 1903 or later (10.0.18362) · x64 · WebView2 Runtime (included with Windows 11 and up-to-date Windows 10) · ~50 MB free disk space · audio output device |
+| System requirements (ID) | Windows 10 versi 1903 atau lebih baru (10.0.18362) · x64 · WebView2 Runtime (sudah termasuk di Windows 11 dan Windows 10 terbaru) · ruang disk ~50 MB · perangkat output audio |
+| Declarations | Aplikasi tidak mengumpulkan data, tidak beriklan, tidak ada pembelian dalam aplikasi (semua fitur gratis) |
+
+## 2. Age ratings (IARC questionnaire)
+
+Jawab **No / None** untuk semua kategori: violence, sexual content, profanity,
+drugs/alcohol/tobacco, gambling, user-generated content, social/chat features,
+sharing location, collecting personal info, in-app purchases, ads.
+
+Hasil yang diharapkan: **Everyone / PEGI 3 / IARC 3+**.
+
+## 3. Store listings
+
+### Description (EN)
+
+CACalm turns your computer into a quiet room — wherever you work, study, or rest.
+
+Mix 39 soundscapes (rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, cave drips, brown/pink/white/green noise and more), layer binaural beats, follow a breathing guide, and run a Pomodoro focus timer or a sleep timer — all fully offline.
+
+HIGHLIGHTS
+• 39 soundscapes, each with its own volume
+• 8 curated scenes: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
+• 5 immersive full-screen modes: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
+• Binaural beats, breathing guide (4-7-8), Pomodoro timer, sleep timer
+• Save your own mixes
+• Tray mode, global shortcuts, 2 themes (light/dark)
+• English and Bahasa Indonesia
+
+PRIVATE BY DESIGN
+No account. No ads. No analytics. No internet connection required. Your settings stay on your device.
+
+CACalm is free, by Fathforce Studio — www.fathforce.com
+
+### Description (ID)
+
+CACalm mengubah komputer Anda menjadi ruang yang tenang — di mana pun Anda bekerja, belajar, atau beristirahat.
+
+Campurkan 39 suara alam (hujan, badai petir, ombak, sungai, angin, burung hutan, jangkrik, katak, tetesan gua, brown/pink/white/green noise, dan lainnya), tambahkan binaural beats, ikuti panduan pernapasan, lalu jalankan Pomodoro atau sleep timer — semuanya sepenuhnya offline.
+
+HIGHLIGHTS
+• 39 soundscape dengan volume masing-masing
+• 8 skenario pilihan: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
+• 5 mode layar penuh: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
+• Binaural beats, panduan napas 4-7-8, Pomodoro timer, sleep timer
+• Simpan campuran suara Anda sendiri
+• Mode tray, shortcut global, 2 tema (terang/gelap)
+• Bahasa Inggris dan Bahasa Indonesia
+
+PRIVAT
+Tanpa akun, tanpa iklan, tanpa analitik, tanpa koneksi internet. Pengaturan tersimpan di perangkat Anda.
+
+CACalm gratis, dari Fathforce Studio — www.fathforce.com
+
+### Short description (EN, if asked)
+
+Offline calm & focus: 39 soundscapes, binaural beats, Pomodoro, sleep timer.
+
+### Short description (ID, if asked)
+
+Tenang & fokus offline: 39 suara alam, binaural beats, Pomodoro, sleep timer.
+
+### Keywords
+
+nature sounds, rain sounds, white noise, brown noise, ambient mixer, binaural beats,
+focus timer, pomodoro, sleep sounds, relaxation, meditation, suara hujan, pengantar tidur
+
+### What's new in this version
+
+First Microsoft Store release — CACalm 1.1.13: 39 soundscapes, 8 scenes, 5 immersive
+modes, binaural beats, breathing guide, Pomodoro focus timer and sleep timer.
+
+### Media
+
+- Screenshots: 4 PNG, 1366×768 atau lebih besar (hasil capture dari app).
+- Trailer: opsional.
+
+## 4. Submission options — Additional testing information
+
+CACalm is a free, fully offline ambient sound mixer and focus timer. No login,
+no network, no account.
+
+How to test:
+1. Launch CACalm — the Sounds tab opens with 8 scene cards and 39 sound tiles.
+2. Click any sound tile (e.g. Rain) to play; drag the volume slider on the tile.
+3. Open Focus tab → start the Pomodoro timer; open Breathe for the 4-7-8 guide.
+4. Full-screen immersive modes are on the Home dashboard (Romantic, Night Sleep, Power Nap).
+5. Settings has tray mode, global shortcuts and theme.
+6. All audio is generated locally (Web Audio API); no microphone is used and nothing is downloaded.
+
+Restricted capability runFullTrust: standard for a Win32/Tauri desktop app packaged
+as MSIX. CACalm needs full-trust only to write its own settings file under
+%APPDATA%\Fathforce\CACalm and to run its tray icon / global shortcuts.
+
+## 5. Checklist order in Partner Center
+
+1. Pricing and availability — ✅ Complete
+2. Packages — ✅ Complete (Fathforce.CACalm_1.1.13.0_x64.msix, Validated)
+3. Properties — isi tabel bagian 1
+4. Age ratings — bagian 2
+5. Store listings — bagian 3 (EN + ID, upload screenshots)
+6. Submission options — bagian 4
+7. Submit for certification
