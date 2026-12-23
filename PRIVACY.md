@@ -1,6 +1,6 @@
 # CACalm — Privacy Policy
 
-Effective: 18 December 2026
+Effective: 23 December 2026
 
 CACalm is a free, offline calm and focus app for Windows, macOS and Linux
 (ambient sound mixer, binaural beats, breathing guides, Pomodoro focus timer,
@@ -31,7 +31,17 @@ app) removes it.
 
 ## Network
 
-CACalm works fully offline and makes no network requests at runtime.
+CACalm works fully offline and makes no network requests by default.
+
+The version downloaded from GitHub has an optional check for new versions. It is
+off unless you turn it on in Settings (then at most once a day) or press "Check
+now". It asks GitHub (api.github.com) for the public list of CACalm releases. No
+personal data is included, but GitHub sees your IP address, as with any website.
+Nothing is downloaded or installed automatically. The Microsoft Store version
+does not include this check.
+
+Links to websites (such as the support pages) open in your browser only when you
+click them.
 
 ## Children
 

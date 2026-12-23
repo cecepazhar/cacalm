@@ -14,8 +14,14 @@ export const BRAND = {
   year: 2026,
   repoUrl: 'https://github.com/cecepazhar/cacalm',
   profileUrl: 'https://github.com/cecepazhar',
-  supportUrl: 'https://github.com/sponsors/cecepazhar',
 } as const;
+
+/** Ways to support the author. Every URL must also be allowed in commands.rs (ALLOWED_URLS). */
+export const SUPPORT_LINKS = [
+  { id: 'sociabuzz', name: 'Sociabuzz', icon: 'heart', url: 'https://sociabuzz.com/cecepazhar' },
+  { id: 'sponsors', name: 'GitHub Sponsors', icon: 'github', url: 'https://github.com/sponsors/cecepazhar' },
+  { id: 'paypal', name: 'PayPal', icon: 'coffee', url: 'https://paypal.me/cecepazhar' },
+] as const;
 
 /** Opens an author-owned link in the system browser (desktop) or a new tab (web). */
 export async function openExternal(url: string) {

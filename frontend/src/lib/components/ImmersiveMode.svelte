@@ -10,6 +10,8 @@
   import {
     getMixer,
     applyModeMix,
+    beginModeSession,
+    endModeSession,
     togglePlay,
     setMaster,
     setSleepTimer,
@@ -18,7 +20,7 @@
     type SleepAction,
   } from '$lib/stores/mixer.svelte';
   import { formatClock } from '$lib/stores/timer.svelte';
-  import { isTauri } from '$lib/env';
+  import { setFullscreen as systemFullscreen, setKeepAwake } from '$lib/system';
 
   interface Props {
     mode: ModeDef;
@@ -43,18 +45,7 @@
 
   async function setFullscreen(on: boolean) {
     fullscreen = on;
-    try {
-      if (isTauri()) {
-        const { invoke } = await import('@tauri-apps/api/core');
-        await invoke('window_set_fullscreen', { fullscreen: on });
-      } else if (on && !document.fullscreenElement) {
-        await document.documentElement.requestFullscreen?.();
-      } else if (!on && document.fullscreenElement) {
-        await document.exitFullscreen?.();
-      }
-    } catch {
-      /* not supported */
-    }
+    await systemFullscreen(on);
   }
 
   function exit() {
@@ -101,11 +92,20 @@
     poke();
   }
 
+  // Keep the screen on while there is something to see. Once the night mode has faded to
+  // black, or the sounds have stopped, the computer may sleep as usual.
+  $effect(() => {
+    void setKeepAwake(mixer.playing && dim < 0.97);
+  });
+
   onMount(() => {
     void setFullscreen(true);
+    const hadSleepTimer = mixer.sleepEndsAt !== null;
+    beginModeSession();
     if (mode.nap) startNap(mode.nap.choices[0]);
     else applyModeMix(mode.id, mode.mix);
     if (mode.sleep) setSleepTimer(mode.sleep.minutes, mode.sleep.action);
+    const autoSleepEndsAt = mode.sleep && !hadSleepTimer ? mixer.sleepEndsAt : null;
 
     const ctx = canvasEl.getContext('2d', { alpha: false })!;
     renderer = createRenderer(mode.renderer);
@@ -161,6 +161,10 @@
       clearInterval(tickTimer);
       if (hideTimer) clearTimeout(hideTimer);
       window.removeEventListener('resize', size);
+      void setKeepAwake(false);
+      // The mode's own sleep timer must not stop the user's mix later on.
+      if (autoSleepEndsAt !== null && mixer.sleepEndsAt === autoSleepEndsAt) setSleepTimer(0);
+      endModeSession(mixer.playing);
     };
   });
 

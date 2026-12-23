@@ -35,8 +35,11 @@ import {
 import { SOUND_BY_ID } from './catalog';
 import { connectOutput } from './native-out';
 
-/** Every built-in catalogue sound has a procedural generator in generators.ts. */
-const hasGenerator = (id: string) => SOUND_BY_ID.has(id);
+/** Built-in sounds that exist only as a recording (no procedural fallback). */
+const RECORDING_ONLY = new Set(['r-angklung']);
+
+/** Every other built-in catalogue sound has a procedural generator in generators.ts. */
+const hasGenerator = (id: string) => SOUND_BY_ID.has(id) && !RECORDING_ONLY.has(id);
 
 const GEN_RATE = 32000;
 // Rendered loops kept in memory (each 2–10 MB). Everything not playing is released
@@ -88,6 +91,7 @@ class CalmEngine {
   private rebuildHistory: number[] = [];
   private outputFailed = false;
   private onOutput: ((failed: boolean) => void) | null = null;
+  private testBuses = 0;
 
   setLoadingListener(fn: (id: string, loading: boolean) => void) {
     this.onLoading = fn;
@@ -289,7 +293,7 @@ class CalmEngine {
   }
 
   private get idle(): boolean {
-    return this.voices.size === 0 && this.wanted.size === 0 && this.pending.size === 0;
+    return this.testBuses === 0 && this.voices.size === 0 && this.wanted.size === 0 && this.pending.size === 0;
   }
 
   private cancelIdle() {
@@ -776,6 +780,31 @@ class CalmEngine {
 
   isPlaying(id: string): boolean {
     return this.voices.has(id);
+  }
+
+  /**
+   * A gain node into the master, for sounds scheduled outside the mixer (screen test).
+   * Keeps the context awake until `close` is called.
+   */
+  openTestBus(): { ctx: AudioContext; out: GainNode; close: () => void } {
+    this.cancelIdle();
+    const ctx = this.ensure();
+    void this.tryResume(ctx);
+    const out = ctx.createGain();
+    out.connect(this.master!);
+    this.testBuses++;
+    let open = true;
+    const close = () => {
+      if (!open) return;
+      open = false;
+      this.testBuses--;
+      if (!contextIsDead(ctx.state)) out.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+      setTimeout(() => {
+        out.disconnect();
+        this.scheduleIdle(0);
+      }, 200);
+    };
+    return { ctx, out, close };
   }
 
   /** Soft bell used for timer phase changes. */

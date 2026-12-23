@@ -33,7 +33,7 @@ Hasil yang diharapkan: **Everyone / PEGI 3 / IARC 3+**.
 
 CACalm turns your computer into a quiet room — wherever you work, study, or rest.
 
-Mix 39 soundscapes (rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, cave drips, brown/pink/white/green noise and more), layer binaural beats, follow a breathing guide, and run a Pomodoro focus timer or a sleep timer — all fully offline.
+Mix 40 soundscapes (rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, cave drips, brown/pink/white/green noise and more), layer binaural beats, follow a breathing guide, and run a Pomodoro focus timer or a sleep timer — all fully offline.
 
 Choose one of 8 curated scenes (Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin) or step into an immersive full-screen mode with sound, light and a timer.
 
@@ -43,7 +43,7 @@ CACalm is free, by Fathforce Studio — www.fathforce.com
 
 ### Product features (EN — one per line, max 20, each <= 200 chars)
 
-1. 39 soundscapes — rain, thunderstorm, ocean waves, stream, wind, forest, crickets, noise and more
+1. 40 soundscapes — rain, thunderstorm, ocean waves, stream, wind, forest, crickets, noise and more
 2. 8 curated scenes: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
 3. 5 immersive full-screen modes: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
 4. Binaural beats and isochronic tones: delta, theta, alpha, beta, gamma
@@ -58,7 +58,7 @@ CACalm is free, by Fathforce Studio — www.fathforce.com
 
 CACalm mengubah komputer Anda menjadi ruang yang tenang — di mana pun Anda bekerja, belajar, atau beristirahat.
 
-Campurkan 39 suara alam (hujan, badai petir, ombak, sungai, angin, burung hutan, jangkrik, katak, tetesan gua, brown/pink/white/green noise, dan lainnya), tambahkan binaural beats, ikuti panduan pernapasan, lalu jalankan Pomodoro focus timer atau sleep timer — semuanya sepenuhnya offline.
+Campurkan 40 suara alam (hujan, badai petir, ombak, sungai, angin, burung hutan, jangkrik, katak, tetesan gua, brown/pink/white/green noise, dan lainnya), tambahkan binaural beats, ikuti panduan pernapasan, lalu jalankan Pomodoro focus timer atau sleep timer — semuanya sepenuhnya offline.
 
 Pilih satu dari 8 skenario pilihan (Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin) atau masuk ke mode layar penuh imersif dengan suara, cahaya, dan timer.
 
@@ -68,7 +68,7 @@ CACalm gratis, dari Fathforce Studio — www.fathforce.com
 
 ### Product features (ID — satu baris per kolom, maks 20)
 
-1. 39 soundscape — hujan, badai petir, ombak, sungai, angin, hutan, jangkrik, noise, dan lainnya
+1. 40 soundscape — hujan, badai petir, ombak, sungai, angin, hutan, jangkrik, noise, dan lainnya
 2. 8 skenario pilihan: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
 3. 5 mode layar penuh imersif: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
 4. Binaural beats dan isochronic tones: delta, theta, alpha, beta, gamma
@@ -85,11 +85,11 @@ Rilis pertama di Microsoft Store — CACalm 1.1.13: 39 soundscape, 8 skenario, 5
 
 ### Short description (EN, if asked)
 
-Offline calm & focus: 39 soundscapes, binaural beats, Pomodoro, sleep timer.
+Offline calm & focus: 40 soundscapes, binaural beats, Pomodoro, sleep timer.
 
 ### Short description (ID, if asked)
 
-Tenang & fokus offline: 39 suara alam, binaural beats, Pomodoro, sleep timer.
+Tenang & fokus offline: 40 suara alam, binaural beats, Pomodoro, sleep timer.
 
 ### Keywords
 
@@ -112,7 +112,7 @@ CACalm is a free, fully offline ambient sound mixer and focus timer. No login,
 no network, no account.
 
 How to test:
-1. Launch CACalm — the Sounds tab opens with 8 scene cards and 39 sound tiles.
+1. Launch CACalm — the Sounds tab opens with 8 scene cards and 40 sound tiles.
 2. Click any sound tile (e.g. Rain) to play; drag the volume slider on the tile.
 3. Open Focus tab → start the Pomodoro timer; open Breathe for the 4-7-8 guide.
 4. Full-screen immersive modes are on the Home dashboard (Romantic, Night Sleep, Power Nap).
@@ -141,7 +141,7 @@ All optional — fill these to strengthen the listing.
 |---|---|---|
 | Short title | CACalm | CACalm |
 | Long title | CACalm — Ambient Sound Mixer & Focus Timer | CACalm — Mixer Suara Alam & Focus Timer |
-| Short description | Free offline calm & focus: 39 soundscapes, binaural beats, Pomodoro focus timer and sleep timer. No account, no ads. | Tenang & fokus offline: 39 suara alam, binaural beats, Pomodoro focus timer, dan sleep timer. Tanpa akun, tanpa iklan. |
+| Short description | Free offline calm & focus: 40 soundscapes, binaural beats, Pomodoro focus timer and sleep timer. No account, no ads. | Tenang & fokus offline: 40 suara alam, binaural beats, Pomodoro focus timer, dan sleep timer. Tanpa akun, tanpa iklan. |
 | Keywords | nature sounds, rain sounds, white noise, brown noise, ambient mixer, binaural beats, focus timer, pomodoro, sleep sounds, relaxation, meditation, suara hujan | suara alam, suara hujan, white noise, brown noise, mixer suara, binaural beats, focus timer, pomodoro, pengantar tidur, relaksasi, meditasi, nature sounds |
 | Copyright and trademark info | © 2026 Cecep Saeful Azhar Hidayat — Fathforce Studio | same |
 | Additional license terms | MIT License — https://github.com/cecepazhar/cacalm/blob/main/LICENSE | same |
@@ -170,7 +170,7 @@ Also on Submission options page: keep "Publish this submission as soon as it pas
 CACalm is a free, fully offline ambient sound mixer and focus timer. No login, no network, no account.
 
 How to test:
-1. Launch CACalm — the Sounds tab opens with 8 scene cards, 5 immersive modes and a grid of 39 sound tiles.
+1. Launch CACalm — the Sounds tab opens with 8 scene cards, 5 immersive modes and a grid of 40 sound tiles.
 2. Click any sound tile (e.g. Rain) to play; drag the volume slider on the tile. Several sounds can play together.
 3. Focus tab — start the Pomodoro timer (25/5). Breathe guide is in the same area (4-7-8 breathing).
 4. Home — click an IMMERSIVE MODES card (e.g. Romantic) for a full-screen scene with sound, light and a timer; Esc exits.

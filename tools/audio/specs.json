@@ -180,6 +180,15 @@
       "seconds": 10,
       "hpf": 60,
       "prompt": "Single strike of a Tibetan singing bowl with a soft mallet, clear resonant ring fading out naturally, quiet room, no other sounds"
+    },
+    {
+      "id": "r-angklung",
+      "kind": "loop",
+      "source": "arranged",
+      "seconds": 152,
+      "hpf": 40,
+      "lufs": -18.0,
+      "prompt": "see arrange_angklung.py"
     }
   ]
 }

@@ -4,7 +4,7 @@
   import BreathGuide from '$lib/components/BreathGuide.svelte';
   import { t, getLocale } from '$lib/i18n/index.svelte';
   import { MODES } from '$lib/modes/catalog';
-  import { openMode } from '$lib/stores/modes.svelte';
+  import { openLcdTest, openMode } from '$lib/stores/modes.svelte';
   import { getProfile } from '$lib/stores/profile.svelte';
   const profile = getProfile();
   import { CATEGORIES, SCENES, SOUNDS, SOUND_BY_ID, loc, type CategoryId } from '$lib/audio/catalog';
@@ -67,6 +67,21 @@
     }`;
 </script>
 
+{#snippet modeCard(icon: string, name: string, desc: string, onclick: () => void)}
+  <button
+    type="button"
+    {onclick}
+    class="group text-left rounded-2xl p-3 border border-[var(--ca-border)]/60 bg-[var(--ca-surface)] hover:border-[var(--ca-brand)]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ca-brand)]"
+  >
+    <span class="flex items-center justify-between text-[var(--ca-brand)]">
+      <Icon name={icon} size={18} />
+      <span class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" aria-hidden="true"><Icon name="maximize" size={13} /></span>
+    </span>
+    <span class="block mt-2 text-[13px] font-semibold">{name}</span>
+    <span class="block text-[11px] leading-snug text-[var(--ca-text-muted)]">{desc}</span>
+  </button>
+{/snippet}
+
 <div class="calm-page">
   <!-- Hero -->
   <section class="relative overflow-hidden rounded-3xl border border-[var(--ca-border)]/60 bg-[var(--ca-surface)]">
@@ -125,27 +140,11 @@
       <div class="calm-label">{t('mode.title')}</div>
       <p class="text-xs text-[var(--ca-text-muted)] hidden sm:block">{t('mode.subtitle')}</p>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 min-[94rem]:grid-cols-6 gap-2.5">
       {#each MODES as m (m.id)}
-        <button
-          type="button"
-          onclick={() => openMode(m.id)}
-          class="group relative overflow-hidden rounded-2xl h-28 p-4 text-left text-white border border-white/10 hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ca-brand)]"
-          style:background={m.accent}
-        >
-          <span class="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" aria-hidden="true"></span>
-          <span class="relative flex h-full flex-col justify-between">
-            <span class="flex items-center justify-between">
-              <Icon name={m.icon} size={18} />
-              <span class="text-[10px] font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-90 transition-opacity">{t('mode.enter')} →</span>
-            </span>
-            <span>
-              <span class="block text-sm font-semibold">{loc(m.name, getLocale())}</span>
-              <span class="block text-[11px] text-white/75 leading-snug line-clamp-1">{loc(m.desc, getLocale())}</span>
-            </span>
-          </span>
-        </button>
+        {@render modeCard(m.icon, loc(m.name, getLocale()), loc(m.desc, getLocale()), () => openMode(m.id))}
       {/each}
+      {@render modeCard('monitor', t('lcd.title'), t('lcd.desc'), openLcdTest)}
     </div>
   </section>
 
