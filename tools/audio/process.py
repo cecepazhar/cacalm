@@ -185,8 +185,6 @@ def compose(shot: np.ndarray, seconds: float, every: float) -> np.ndarray:
 
 def process_loop(spec: dict, raw: Path, td: Path) -> tuple[dict, np.ndarray]:
     x = decode(raw, spec["hpf"])
-    if "trim" in spec:  # cut silence around a piece of music so the loop does not pause
-        x = x[int(spec["trim"][0] * SR): int(spec["trim"][1] * SR)]
     raw_seam = seam_db(x)
     y, fade, corr = crossfade_loop(x)
     target = spec.get("lufs", TARGET_LUFS)

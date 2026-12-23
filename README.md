@@ -33,7 +33,7 @@ Free calm & focus soundscapes for Windows, macOS and Linux — made by
   - **Nature**: rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, tropical forest, cave drips, snowy wind
   - **Sleep**: brown, pink, white and green noise, fan, airplane cabin, night train, heartbeat, rain on roof, delta 2 Hz
   - **Focus**: coffee shop, typing, quiet library, ticking clock, beta 14 Hz, gamma 40 Hz, isochronic 10 Hz
-  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, music box, angklung, warm pad, 8D ambient
+  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, music box, angklung (Cing Cangkeling), warm pad, 8D ambient
   - **Meditate**: singing bowl, wind chimes, 432 Hz drone, theta 6 Hz
 - **How the sounds are made**: ambience (rain, birds, café, fire…) is
   AI-generated with ElevenLabs and shipped as gapless loops; binaural beats,

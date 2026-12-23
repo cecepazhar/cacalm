@@ -103,7 +103,7 @@ def main() -> None:
         sid = spec["id"]
         if only and sid not in only:
             continue
-        if spec.get("source") == "music":  # made by generate_music.py, not the SFX model
+        if spec.get("source") == "arranged":  # made by arrange_angklung.py, not generated directly
             continue
         name = f"{sid}.mp3" if a.variant == 1 else f"{sid}.v{a.variant}.mp3"
         dst = OUT / name
