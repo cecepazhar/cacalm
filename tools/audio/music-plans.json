@@ -1,0 +1,44 @@
+{
+  "r-angklung": {
+    "model_id": "music_v2_5",
+    "styles": [
+      "solo Indonesian angklung ensemble",
+      "tuned bamboo tubes shaken in soft tremolo",
+      "traditional Sundanese folk music from West Java",
+      "warm natural room, close acoustic recording",
+      "slow relaxed 76 BPM",
+      "gentle and nostalgic",
+      "soft bamboo bass angklung accompaniment",
+      "purely instrumental"
+    ],
+    "later_styles": ["angklung ensemble", "shaken bamboo tremolo", "soft bamboo bass", "slow relaxed 76 BPM", "purely instrumental"],
+    "negative": ["vocals", "drum kit", "synthesizer", "gamelan gongs", "loud", "fast tempo", "abrupt ending"],
+    "chunks": [
+      {
+        "text": "[Intro]\n{solo angklung softly introduces the melody}",
+        "seconds": 12,
+        "styles": ["sparse and quiet", "single melodic line"]
+      },
+      {
+        "text": "[Theme A]\n{angklung ensemble plays the melody of the traditional Sundanese children's folk song Cing Cangkeling}",
+        "seconds": 42,
+        "styles": ["playful pentatonic Sundanese pelog melody", "clear singable tune", "short repeating phrases"]
+      },
+      {
+        "text": "[Theme B]\n{angklung ensemble plays the melody of the traditional Riau lullaby Soleram}",
+        "seconds": 48,
+        "styles": ["tender lullaby melody", "major key", "flowing long phrases", "soft harmony in thirds"]
+      },
+      {
+        "text": "[Theme A return]\n{Cing Cangkeling melody returns, quieter}",
+        "seconds": 36,
+        "styles": ["playful pentatonic Sundanese pelog melody", "softer and sparser than before"]
+      },
+      {
+        "text": "[Outro]\n{melody thins out to a single quiet angklung, leading back to the intro}",
+        "seconds": 12,
+        "styles": ["sparse and quiet", "single melodic line", "natural decay"]
+      }
+    ]
+  }
+}

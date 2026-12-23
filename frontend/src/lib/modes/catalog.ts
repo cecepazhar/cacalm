@@ -12,8 +12,6 @@ export interface ModeDef {
   renderer: RendererId;
   name: L10n;
   desc: L10n;
-  /** Card accent (CSS gradient) on the Sounds page. */
-  accent: string;
   mix: { id: string; volume: number }[];
   /** Start a sleep timer on entry. */
   sleep?: { minutes: number; action: SleepAction };
@@ -30,7 +28,6 @@ export const MODES: ModeDef[] = [
     renderer: 'romantic',
     name: { en: 'Romantic', id: 'Romantis' },
     desc: { en: 'Candlelight, soft rain and a music box', id: 'Cahaya lilin, hujan lembut & music box' },
-    accent: 'linear-gradient(135deg,#3b0f22,#8a2c45 55%,#d97745)',
     mix: [
       { id: 'ch-fire', volume: 0.4 },
       { id: 'ch-rain', volume: 0.22 },
@@ -44,7 +41,6 @@ export const MODES: ModeDef[] = [
     renderer: 'night',
     name: { en: 'Night Sleep', id: 'Tidur Malam' },
     desc: { en: 'Starry sky that slowly fades to dark', id: 'Langit berbintang yang meredup perlahan' },
-    accent: 'linear-gradient(135deg,#030616,#13204d 55%,#3b4a8a)',
     mix: [
       { id: 'ch-noise', volume: 0.3 },
       { id: 'n-crickets', volume: 0.14 },
@@ -59,7 +55,6 @@ export const MODES: ModeDef[] = [
     renderer: 'nap',
     name: { en: 'Power Nap', id: 'Tidur Siang' },
     desc: { en: '20–30 min rest, then a gentle wake-up', id: 'Istirahat 20–30 mnt, lalu bangun lembut' },
-    accent: 'linear-gradient(135deg,#9fb3e6,#e7b9d3 55%,#f8cfae)',
     mix: [
       { id: 's-pink', volume: 0.22 },
       { id: 'ch-waves', volume: 0.3 },
@@ -73,7 +68,6 @@ export const MODES: ModeDef[] = [
     renderer: 'forest',
     name: { en: 'Dark Forest', id: 'Hutan Gelap' },
     desc: { en: 'Fireflies, mist and night creatures', id: 'Kunang-kunang, kabut & suara malam' },
-    accent: 'linear-gradient(135deg,#010806,#0b2a20 55%,#3f6b2a)',
     mix: [
       { id: 'n-crickets', volume: 0.42 },
       { id: 'n-frogs', volume: 0.28 },
@@ -86,7 +80,6 @@ export const MODES: ModeDef[] = [
     renderer: 'hearth',
     name: { en: 'Hearth Fire', id: 'Api Tungku' },
     desc: { en: 'Crackling fire while snow blows outside', id: 'Api berderak, salju bertiup di luar' },
-    accent: 'linear-gradient(135deg,#0c0503,#5a1d0a 55%,#e0782a)',
     mix: [
       { id: 'ch-fire', volume: 0.6 },
       { id: 'n-snow', volume: 0.28 },

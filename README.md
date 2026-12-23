@@ -29,11 +29,11 @@ Free calm & focus soundscapes for Windows, macOS and Linux — made by
 
 ## Features
 
-- **39 soundscapes in 5 categories**, all bundled in the app:
+- **40 soundscapes in 5 categories**, all bundled in the app:
   - **Nature**: rain, thunderstorm, ocean waves, stream, wind, forest birds, crickets, frogs, tropical forest, cave drips, snowy wind
   - **Sleep**: brown, pink, white and green noise, fan, airplane cabin, night train, heartbeat, rain on roof, delta 2 Hz
   - **Focus**: coffee shop, typing, quiet library, ticking clock, beta 14 Hz, gamma 40 Hz, isochronic 10 Hz
-  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, music box, warm pad, 8D ambient
+  - **Relax**: fireplace, alpha 10 Hz, 4-7-8 breathing, box breathing, music box, angklung, warm pad, 8D ambient
   - **Meditate**: singing bowl, wind chimes, 432 Hz drone, theta 6 Hz
 - **How the sounds are made**: ambience (rain, birds, café, fire…) is
   AI-generated with ElevenLabs and shipped as gapless loops; binaural beats,
@@ -41,12 +41,16 @@ Free calm & focus soundscapes for Windows, macOS and Linux — made by
   generated on your device for exact frequencies and timing. See
   [docs/audio-review](docs/audio-review/README.md).
 - **Scenes**: one-tap mixes such as Deep Sleep, Deep Focus, Rainy Café, Calm Shore, Breathe and Meditation
+- **Immersive modes**: full-screen scenes (Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire); your own mix comes back when you leave
+- **Screen test**: animated demo plus dead pixel, gradient, sharpness, contrast, backlight, motion, left/right, frequency sweep and audio/video sync tests
 - **Mixer**: per-sound volume, balance, mute and solo; save your own mixes
 - **Breathing guide**: an on-screen count that stays in sync with the breathing sounds
 - **Sleep timer**: 15–90 minutes with a gentle 30 second fade-out
 - **Focus timer**: Pomodoro cycles with a soft chime between phases
 - **My Sounds**: import your own MP3, WAV, FLAC or OGG files and layer them in
 - **Background playback**: closing the window keeps CACalm playing in the system tray
+- **Media keys** (Windows): play/pause from the keyboard, a headset or the media flyout
+- **New version check**: optional and off by default (not in the Microsoft Store version)
 - **No account, no ads, no telemetry.** English and Bahasa Indonesia, light and dark themes
 
 ## Download

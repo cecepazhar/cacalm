@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { t, getLocale } from '$lib/i18n/index.svelte';
-  import { SOUND_BY_ID, SCENES, loc } from '$lib/audio/catalog';
+  import { t } from '$lib/i18n/index.svelte';
+  import { nowPlayingTitle } from '$lib/stores/nowPlaying.svelte';
   import {
     getMixer,
     togglePlay,
@@ -11,7 +11,6 @@
     setSleepAction,
     type SleepAction,
     sleepRemaining,
-    nameOfCustom,
   } from '$lib/stores/mixer.svelte';
   import { getTimer, formatClock } from '$lib/stores/timer.svelte';
 
@@ -27,17 +26,7 @@
     { id: 'shutdown', icon: 'power' },
   ];
 
-  const title = $derived.by(() => {
-    if (mixer.selected.length === 0) return t('sounds.nothing');
-    const scene = SCENES.find((s) => s.id === mixer.sceneId);
-    if (scene) return loc(scene.name, getLocale());
-    const user = mixer.userMixes.find((m) => m.id === mixer.sceneId);
-    if (user) return user.name;
-    return mixer.selected
-      .slice(0, 3)
-      .map((id) => (SOUND_BY_ID.get(id) ? loc(SOUND_BY_ID.get(id)!.name, getLocale()) : nameOfCustom(id)))
-      .join(' · ') + (mixer.selected.length > 3 ? ` +${mixer.selected.length - 3}` : '');
-  });
+  const title = $derived(nowPlayingTitle() || t('sounds.nothing'));
 
   const anyLoading = $derived(mixer.selected.some((id) => mixer.loading[id]));
   const sleepLeft = $derived.by(() => {

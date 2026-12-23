@@ -12,19 +12,32 @@
   import PowerCountdown from '$lib/components/PowerCountdown.svelte';
   import SupportDialog from '$lib/components/SupportDialog.svelte';
   import ImmersiveMode from '$lib/components/ImmersiveMode.svelte';
+  import LcdTest from '$lib/components/LcdTest.svelte';
+  import { nowPlayingTitle } from '$lib/stores/nowPlaying.svelte';
+  import { getUpdates, initUpdates } from '$lib/stores/updates.svelte';
   import { getModes } from '$lib/stores/modes.svelte';
   import { initTheme } from '$lib/stores/theme.svelte';
   import { getLocale, setLocale, t } from '$lib/i18n/index.svelte';
-  import { initMixer, togglePlay, toggleMasterMute } from '$lib/stores/mixer.svelte';
+  import { getMixer, initMixer, togglePlay, toggleMasterMute } from '$lib/stores/mixer.svelte';
   import { initTimer, toggleTimer, resetTimer, skipPhase } from '$lib/stores/timer.svelte';
-  import { APP_VERSION, BRAND } from '$lib/brand';
+  import { APP_VERSION, openExternal } from '$lib/brand';
   import { openSupportDialog } from '$lib/stores/support.svelte';
   import { finishBoot } from '$lib/boot';
 
   let { children } = $props();
   const modes = getModes();
+  const updates = getUpdates();
 
   let isMaximized = $state(false);
+
+  // Windows media keys and flyout follow whatever the player bar shows.
+  const mixer = getMixer();
+  let mediaQueue: Promise<unknown> = Promise.resolve();
+  $effect(() => {
+    const now = { title: nowPlayingTitle(), playing: mixer.playing };
+    // One at a time, so a slow update can never overwrite a newer one.
+    if (isTauri()) mediaQueue = mediaQueue.then(() => invoke('media_update', now)).catch(() => {});
+  });
 
   async function startDragging(e: MouseEvent) {
     if (e.button !== 0) return;
@@ -87,6 +100,7 @@
     initTheme();
     initMixer();
     initTimer();
+    void initUpdates();
     void finishBoot();
     if (isTauri()) {
       invoke<boolean>('window_is_maximized')
@@ -214,6 +228,15 @@
           <span class="text-[10px] text-[var(--ca-text-muted)] font-mono">v{APP_VERSION}</span>
         </div>
         <p class="text-[11px] leading-snug text-[var(--ca-text-muted)]">{t('app.by')}</p>
+        {#if updates.available}
+          <button
+            type="button"
+            onclick={() => updates.available && void openExternal(updates.available.url)}
+            class="block text-left text-[11px] leading-snug font-medium text-[var(--ca-brand)] hover:underline"
+          >
+            {t('updates.available', { version: updates.available.version })}
+          </button>
+        {/if}
         <button
           type="button"
           onclick={openSupportDialog}
@@ -244,6 +267,9 @@
     {#key modes.active.id}
       <ImmersiveMode mode={modes.active} />
     {/key}
+  {/if}
+  {#if modes.lcd}
+    <LcdTest />
   {/if}
   <PowerCountdown />
   <SupportDialog />

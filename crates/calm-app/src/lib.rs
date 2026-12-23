@@ -6,11 +6,13 @@ use tauri::Manager;
 pub mod commands;
 pub mod splash;
 pub mod window;
+pub mod media;
 pub mod memory;
 pub mod native_out;
 pub mod settings;
 pub mod shortcuts;
 pub mod tray;
+pub mod updates;
 
 pub use commands::{
     delete_preset, delete_sound, get_app_version, get_settings, get_timer_snapshot, import_sound,
@@ -30,6 +32,13 @@ pub static SOUND_PLAYING: AtomicBool = AtomicBool::new(false);
 /// Fully quits CACalm (tray "Quit").
 pub fn quit_app<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     QUITTING.store(true, Ordering::SeqCst);
+    // Quitting from a full-screen mode must not save a full-screen sized window.
+    #[cfg(desktop)]
+    if let Some(w) = app.get_webview_window("main")
+        && w.is_fullscreen().unwrap_or(false)
+    {
+        commands::apply_fullscreen(&w, false);
+    }
     for (_, w) in app.webview_windows() {
         let _ = w.destroy();
     }
@@ -81,12 +90,14 @@ pub fn run() {
             }))
             // Remembers size, position and maximized state. First launch uses tauri.conf.json
             // (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
-            // has painted, so the user never sees a blank WebView.
+            // has painted, so the user never sees a blank WebView. FULLSCREEN is excluded:
+            // full screen belongs to an open mode, never to the next launch.
             .plugin(
                 tauri_plugin_window_state::Builder::default()
                     .with_state_flags(
                         tauri_plugin_window_state::StateFlags::all()
-                            & !tauri_plugin_window_state::StateFlags::VISIBLE,
+                            & !tauri_plugin_window_state::StateFlags::VISIBLE
+                            & !tauri_plugin_window_state::StateFlags::FULLSCREEN,
                     )
                     // Jendela splash tidak boleh mengubah/menyimpan state jendela utama.
                     .with_denylist(&[splash::LABEL])
@@ -131,7 +142,8 @@ pub fn run() {
             // Splash lebih dulu (muncul lebih cepat), lalu jendela utama yang tetap
             // tersembunyi sampai splash selesai atau batas maksimal tercapai.
             let splash_window = splash::create(app);
-            window::create_main_window(app, splash_window)?;
+            let main_window = window::create_main_window(app, splash_window)?;
+            media::install(&main_window);
 
             if let Err(e) = tray::setup_tray(handle, &settings) {
                 eprintln!("Failed to setup system tray: {e}");
@@ -204,6 +216,10 @@ pub fn run() {
             commands::window_close,
             commands::window_is_maximized,
             commands::window_set_fullscreen,
+            commands::set_keep_awake,
+            media::media_update,
+            updates::update_check_supported,
+            updates::check_for_update,
             commands::app_quit,
             commands::system_power,
             commands::window_attention,

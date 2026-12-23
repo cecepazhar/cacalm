@@ -68,15 +68,30 @@ function effective(id: string): number {
   return c.volume;
 }
 
+/** The user's own mix, set aside while a full-screen mode plays its own sounds. */
+interface MixSnapshot {
+  selected: string[];
+  ch: Record<string, ChannelState>;
+  sceneId: string | null;
+  solo: string | null;
+  playing: boolean;
+}
+let aside: MixSnapshot | null = null;
+/** True during the screen test: tray and media keys must not start the mix under it. */
+let silenced = false;
+
 function persist() {
+  // While a mode is open, what gets saved is the user's mix — so closing CACalm from
+  // inside a mode does not lose it either.
+  const mix = aside ?? state;
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        selected: state.selected,
-        ch: state.ch,
+        selected: mix.selected,
+        ch: mix.ch,
         master: state.master,
-        sceneId: state.sceneId,
+        sceneId: mix.sceneId,
         userMixes: state.userMixes,
       })
     );
@@ -152,7 +167,7 @@ function reportPlaying() {
 }
 
 export function play() {
-  if (state.selected.length === 0) return;
+  if (silenced || state.selected.length === 0) return;
   state.playing = true;
   reportPlaying();
   engine.restoreMaster();
@@ -227,6 +242,50 @@ function applyMix(mix: { id: string; volume: number; pan?: number }[]) {
   reportPlaying();
   engine.restoreMaster();
   for (const id of ids) startVoice(id);
+  persist();
+}
+
+/**
+ * Sets the user's mix aside while a full-screen mode is open.
+ * `silence` also pauses it (the screen test brings its own sounds).
+ */
+export function beginModeSession(silence = false) {
+  if (aside) return;
+  aside = {
+    selected: [...state.selected],
+    ch: $state.snapshot(state.ch),
+    sceneId: state.sceneId,
+    solo: state.solo,
+    playing: state.playing,
+  };
+  if (silence && state.playing) pause();
+  silenced = silence;
+}
+
+/**
+ * Brings the user's mix back. It resumes only if it was playing before and `resume`
+ * is true; a mode that ended in silence (sleep timer, Pause) stays silent.
+ */
+export function endModeSession(resume: boolean) {
+  if (!aside) return;
+  const mix = aside;
+  aside = null;
+  silenced = false;
+  const playNow = mix.playing && resume;
+  if (!playNow && state.playing) pause();
+  for (const id of state.selected) if (!mix.selected.includes(id)) engine.stop(id);
+  state.selected = mix.selected;
+  state.ch = mix.ch;
+  state.sceneId = mix.sceneId;
+  state.solo = mix.solo;
+  if (playNow) {
+    play();
+    // Sounds the mode shared with the mix are already playing: give them their own levels back.
+    for (const id of state.selected) {
+      engine.setVolume(id, effective(id));
+      engine.setPan(id, chOf(id).pan);
+    }
+  }
   persist();
 }
 
@@ -398,7 +457,7 @@ const AI_SOUND_IDS = [
   'n-crickets', 'n-frogs', 'n-jungle', 'n-cave', 'n-snow',
   's-fan', 's-airplane', 's-train', 's-roof',
   'ch-cafe', 'f-keyboard', 'f-library',
-  'ch-fire', 'r-musicbox', 'r-warmpad', 'm-chimes',
+  'ch-fire', 'r-musicbox', 'r-warmpad', 'r-angklung', 'm-chimes',
 ];
 
 /** Registers the AI loops and the hybrid sounds (AI one-shot on an exact grid). */
@@ -468,7 +527,14 @@ export function initMixer() {
   setInterval(sleepTick, 1000);
   reportPlaying();
   if (isTauri()) {
-    void import('@tauri-apps/api/event').then(({ listen }) => listen('tray-toggle-sound', () => togglePlay()));
+    void import('@tauri-apps/api/event').then(({ listen }) => {
+      void listen('tray-toggle-sound', () => togglePlay());
+      // Media keys and the Windows media flyout (crates/calm-app/src/media.rs).
+      void listen<string>('media-button', ({ payload }) => {
+        if (payload === 'play' && !state.playing) play();
+        else if (payload === 'pause' && state.playing) pause();
+      });
+    });
   }
 }
 

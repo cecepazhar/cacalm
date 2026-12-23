@@ -6,6 +6,8 @@
   import { getProfile, setName } from '$lib/stores/profile.svelte';
   import { exportBackup, pickBackup, restoreBackup, type Backup } from '$lib/backup';
   import { showToast } from '$lib/toast';
+  import { checkNow, getUpdates, setAutoCheck } from '$lib/stores/updates.svelte';
+  import { openExternal } from '$lib/brand';
   import { isTauri } from '$lib/env';
   import { t, getLocale, setLocale } from '$lib/i18n/index.svelte';
   import { getTimerPrefs, setChime } from '$lib/stores/timer.svelte';
@@ -20,6 +22,7 @@
 
   const prefs = getTimerPrefs();
   const profile = getProfile();
+  const updates = getUpdates();
   let nameDraft = $state(profile.name);
   let pending = $state<Backup | null>(null);
 
@@ -264,6 +267,33 @@
         </div>
         <p class="text-[11px] text-[var(--ca-text-muted)]">{t('settings.shortcutExample')}</p>
       {/if}
+    </section>
+  {/if}
+
+  {#if updates.supported}
+    <!-- New versions (opt-in, the only feature that uses the internet) -->
+    <section class="calm-card p-5 space-y-4">
+      {@render header('download', t('updates.title'), t('updates.desc'))}
+      <div class="flex items-center justify-between gap-4 rounded-xl bg-[var(--ca-surface-subtle)]/50 px-4 py-3">
+        <span class="text-sm">{t('updates.auto')}</span>
+        {@render toggle(updates.auto, () => setAutoCheck(!updates.auto), t('updates.auto'))}
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" onclick={() => void checkNow()} disabled={updates.status === 'checking'} class="rounded-xl px-4 py-2 text-sm font-semibold border border-[var(--ca-border)] hover:bg-[var(--ca-surface-subtle)]/60 disabled:opacity-50">
+          {updates.status === 'checking' ? t('updates.checking') : t('updates.now')}
+        </button>
+        <span class="text-sm text-[var(--ca-text-secondary)]" aria-live="polite">
+          {#if updates.available}
+            {t('updates.available', { version: updates.available.version })}
+            <button type="button" class="ml-1 font-semibold text-[var(--ca-brand)] hover:underline" onclick={() => updates.available && void openExternal(updates.available.url)}>{t('updates.open')}</button>
+          {:else if updates.status === 'current'}
+            {t('updates.current')}
+          {:else if updates.status === 'failed'}
+            {t('updates.failed')}
+          {/if}
+        </span>
+      </div>
+      <p class="text-xs text-[var(--ca-text-muted)]">{t('updates.note')}</p>
     </section>
   {/if}
   </div>

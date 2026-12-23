@@ -351,14 +351,70 @@ pub fn read_sound_file(
 
 // --- Immersive mode & end-of-timer actions ---
 
-/// Full-screen on/off for Immersive Mode.
+/// Set while full screen was entered from a maximized window, so leaving it can
+/// maximize the window again.
+#[cfg(desktop)]
+static RESTORE_MAXIMIZED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Full screen on/off that really covers the screen.
+///
+/// On Windows, tao clips the client area of a *maximized* undecorated window to the
+/// work area (so it does not cover the taskbar) and keeps doing so in full screen,
+/// which left a black strip as tall as the taskbar at the bottom. The window is
+/// therefore un-maximized first and maximized again on the way out.
+#[cfg(desktop)]
+pub fn apply_fullscreen<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>, fullscreen: bool) {
+    use std::sync::atomic::Ordering;
+    if fullscreen {
+        if !window.is_fullscreen().unwrap_or(false) && window.is_maximized().unwrap_or(false) {
+            RESTORE_MAXIMIZED.store(true, Ordering::SeqCst);
+            let _ = window.unmaximize();
+        }
+        let _ = window.set_fullscreen(true);
+    } else {
+        let _ = window.set_fullscreen(false);
+        if RESTORE_MAXIMIZED.swap(false, Ordering::SeqCst) {
+            let _ = window.maximize();
+        }
+    }
+}
+
+/// Full-screen on/off for Immersive Mode and the screen test.
 #[tauri::command]
 pub async fn window_set_fullscreen(
-    #[allow(unused_variables)] window: tauri::Window,
+    #[allow(unused_variables)] window: tauri::WebviewWindow,
     #[allow(unused_variables)] fullscreen: bool,
 ) {
     #[cfg(desktop)]
-    let _ = window.set_fullscreen(fullscreen);
+    apply_fullscreen(&window, fullscreen);
+}
+
+/// Keeps the display and the computer awake while a full-screen mode is showing.
+/// Returns false where the page has to use the Screen Wake Lock API instead.
+#[tauri::command]
+pub fn set_keep_awake(app: tauri::AppHandle, awake: bool) -> bool {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Power::{
+            ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SetThreadExecutionState,
+        };
+        // The request belongs to the calling thread, so always make it on the main one.
+        app.run_on_main_thread(move || {
+            let flags = if awake {
+                ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED
+            } else {
+                ES_CONTINUOUS
+            };
+            // SAFETY: takes no pointers; only sets this thread's power request.
+            unsafe { SetThreadExecutionState(flags) };
+        })
+        .is_ok()
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, awake);
+        false
+    }
 }
 
 /// Brings CACalm to the front (out of the tray / minimized) so the user can see and
@@ -514,6 +570,8 @@ pub fn set_sound_playing(playing: bool) {
 const ALLOWED_URLS: &[&str] = &[
     "https://github.com/cecepazhar",
     "https://github.com/sponsors/cecepazhar",
+    "https://sociabuzz.com/cecepazhar",
+    "https://paypal.me/cecepazhar",
     "https://www.fathforce.com",
     "https://www.cecepazhar.com",
     "mailto:hi@cecepazhar.com",
@@ -572,6 +630,11 @@ mod tests {
     #[test]
     fn only_author_urls_are_allowed() {
         assert!(super::is_allowed_url("https://github.com/cecepazhar/cacalm"));
+        assert!(super::is_allowed_url("https://github.com/sponsors/cecepazhar"));
+        assert!(super::is_allowed_url("https://sociabuzz.com/cecepazhar"));
+        assert!(super::is_allowed_url("https://paypal.me/cecepazhar"));
+        assert!(!super::is_allowed_url("https://paypal.me/someone-else"));
+        assert!(!super::is_allowed_url("https://sociabuzz.com/cecepazharX"));
         assert!(!super::is_allowed_url("https://evil.example.com"));
         assert!(!super::is_allowed_url("https://github.com/cecepazharX/evil"));
         assert!(!super::is_allowed_url("https://github.com/cecepazhar/x\"&calc"));
