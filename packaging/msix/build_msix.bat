@@ -16,7 +16,7 @@ rem --- 1) load identity
 for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%MSIX%\identity.env") do (
   if not "%%A"=="" set "%%A=%%B"
 )
-if "%VERSION%"=="" set "VERSION=1.1.13.0"
+if "%VERSION%"=="" set "VERSION=1.1.14.0"
 if "%PUB_DISPLAY%"=="" set "PUB_DISPLAY=Cecep Saeful Azhar Hidayat"
 
 rem --- 2) substitute manifest (UTF-8, no BOM)

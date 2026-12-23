@@ -9,8 +9,8 @@ name: Sign Windows release assets
 #   SIGNING_TIMESTAMP_URL = default: http://timestamp.digicert.com
 #
 # Cara pakai: Actions - "Sign Windows release assets" - Run workflow
-#   tag    = v1.1.13
-#   assets = CACalm_1.1.13_x64-setup.exe,CACalm_1.1.13_x64-portable.zip
+#   tag    = v1.1.14
+#   assets = CACalm_1.1.14_x64-setup.exe,CACalm_1.1.14_x64-portable.zip
 #
 # Catatan: yang ditandatangani adalah installer NSIS (stub) dan calm-app.exe di zip
 # portable. File calm-app.exe di dalam installer NSIS tidak diubah; untuk
@@ -20,13 +20,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag rilis, mis. v1.1.13'
+        description: 'Tag rilis, mis. v1.1.14'
         required: true
-        default: 'v1.1.13'
+        default: 'v1.1.14'
       assets:
         description: 'Aset dipisah koma (.exe atau .zip berisi .exe)'
         required: true
-        default: 'CACalm_1.1.13_x64-setup.exe,CACalm_1.1.13_x64-portable.zip'
+        default: 'CACalm_1.1.14_x64-setup.exe,CACalm_1.1.14_x64-portable.zip'
 
 permissions:
   contents: write

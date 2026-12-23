@@ -29,7 +29,7 @@ with Microsoft's `winapp` CLI (`winget install microsoft.winappcli`).
 PKG_NAME=12345CecepSaefulAzhar.CACalm
 PUBLISHER=CN=<guid from Partner Center>
 PUB_DISPLAY=Cecep Saeful Azhar Hidayat
-VERSION=1.1.13.0
+VERSION=1.1.14.0
 ```
 
 `VERSION` must be 4-part numeric and must increase for every Store upload.
@@ -47,7 +47,7 @@ packaging\msix\build_msix.bat --sign     :: dev-signed MSIX (for local install/t
 
 ```powershell
 winapp cert install packaging\msix\devcert.pfx   # admin, once
-Add-AppxPackage packaging\msix\CACalm_1.1.13.0_x64.msix
+Add-AppxPackage packaging\msix\CACalm_1.1.14.0_x64.msix
 ```
 
 ## Notes

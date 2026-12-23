@@ -25,7 +25,7 @@ def main() -> None:
         "__PKG_NAME__": env.get("PKG_NAME", "FathforceStudio.CACalm"),
         "__PUBLISHER__": env.get("PUBLISHER", "CN=00000000-0000-0000-0000-000000000000"),
         "__PUBLISHER_DISPLAY__": env.get("PUB_DISPLAY", "Cecep Saeful Azhar Hidayat"),
-        "__VERSION__": env.get("VERSION", "1.1.13.0"),
+        "__VERSION__": env.get("VERSION", "1.1.14.0"),
     }
     for token, value in mapping.items():
         text = text.replace(token, value)

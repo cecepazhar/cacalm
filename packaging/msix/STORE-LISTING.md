@@ -46,13 +46,16 @@ CACalm is free, by Fathforce Studio — www.fathforce.com
 1. 40 soundscapes — rain, thunderstorm, ocean waves, stream, wind, forest, crickets, noise and more
 2. 8 curated scenes: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
 3. 5 immersive full-screen modes: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
-4. Binaural beats and isochronic tones: delta, theta, alpha, beta, gamma
-5. 4-7-8 breathing guide
-6. Pomodoro focus timer: 25 min focus, 5 min break, long break every 4 sessions
-7. Sleep timer with gentle fade-out
-8. Mix sounds freely with per-sound volume, and save your own mixes
-9. Works fully offline — no account, no ads, no analytics
-10. Tray playback, global shortcuts, light & dark theme, English & Indonesian
+4. Angklung: the West Java folk song Cing Cangkeling, made to loop gently
+5. Screen test: animated patterns and sounds to check your display and speakers
+6. Binaural beats and isochronic tones: delta, theta, alpha, beta, gamma
+7. 4-7-8 breathing guide
+8. Pomodoro focus timer: 25 min focus, 5 min break, long break every 4 sessions
+9. Sleep timer with gentle fade-out
+10. Mix sounds freely with per-sound volume, and save your own mixes
+11. Play and pause with the Windows media controls
+12. Works fully offline — no account, no ads, no analytics
+13. Tray playback, global shortcuts, light & dark theme, English & Indonesian
 
 ### Description (ID)
 
@@ -71,17 +74,25 @@ CACalm gratis, dari Fathforce Studio — www.fathforce.com
 1. 40 soundscape — hujan, badai petir, ombak, sungai, angin, hutan, jangkrik, noise, dan lainnya
 2. 8 skenario pilihan: Deep Focus, Deep Sleep, Rainy Café, Calm Shore, Breathe, Meditation, Forest Night, Storm Cabin
 3. 5 mode layar penuh imersif: Romantic, Night Sleep, Power Nap, Dark Forest, Hearth Fire
-4. Binaural beats dan isochronic tones: delta, theta, alpha, beta, gamma
-5. Panduan pernapasan 4-7-8
-6. Pomodoro focus timer: 25 menit fokus, 5 menit istirahat, long break tiap 4 sesi
-7. Sleep timer dengan fade-out lembut
-8. Campur suara bebas dengan volume per suara, dan simpan campuran Anda sendiri
-9. Bekerja sepenuhnya offline — tanpa akun, tanpa iklan, tanpa analitik
-10. Pemutaran di tray, shortcut global, tema terang & gelap, English & Indonesian
+4. Angklung: lagu rakyat Jawa Barat Cing Cangkeling, nyaman diputar berulang
+5. Test LCD: pola animasi dan suara untuk memeriksa layar dan speaker
+6. Binaural beats dan isochronic tones: delta, theta, alpha, beta, gamma
+7. Panduan pernapasan 4-7-8
+8. Pomodoro focus timer: 25 menit fokus, 5 menit istirahat, long break tiap 4 sesi
+9. Sleep timer dengan fade-out lembut
+10. Campur suara bebas dengan volume per suara, dan simpan campuran Anda sendiri
+11. Putar dan jeda lewat kontrol media Windows
+12. Bekerja sepenuhnya offline — tanpa akun, tanpa iklan, tanpa analitik
+13. Pemutaran di tray, shortcut global, tema terang & gelap, English & Indonesian
 
 ### What's new (ID)
 
-Rilis pertama di Microsoft Store — CACalm 1.1.13: 39 soundscape, 8 skenario, 5 mode imersif, binaural beats, panduan napas, Pomodoro focus timer, dan sleep timer.
+CACalm 1.1.14
+- Baru: angklung, memainkan lagu rakyat Jawa Barat Cing Cangkeling
+- Baru: Test LCD untuk memeriksa layar dan speaker
+- Baru: putar dan jeda lewat kontrol media Windows
+- Mix Anda kembali seperti semula setelah keluar dari mode imersif, dan layar tetap menyala selama mode berjalan
+- Perbaikan: garis hitam di bawah layar pada mode layar penuh
 
 ### Short description (EN, if asked)
 
@@ -98,8 +109,12 @@ focus timer, pomodoro, sleep sounds, relaxation, meditation, suara hujan, pengan
 
 ### What's new in this version
 
-First Microsoft Store release — CACalm 1.1.13: 39 soundscapes, 8 scenes, 5 immersive
-modes, binaural beats, breathing guide, Pomodoro focus timer and sleep timer.
+CACalm 1.1.14
+- New: angklung, playing the West Java folk song Cing Cangkeling
+- New: Screen test to check your display and speakers
+- New: play and pause with the Windows media controls
+- Your mix comes back after you leave an immersive mode, and the screen stays on while one is playing
+- Fixed: black strip at the bottom of full-screen modes
 
 ### Media
 
@@ -117,7 +132,7 @@ How to test:
 3. Open Focus tab → start the Pomodoro timer; open Breathe for the 4-7-8 guide.
 4. Full-screen immersive modes are on the Home dashboard (Romantic, Night Sleep, Power Nap).
 5. Settings has tray mode, global shortcuts and theme.
-6. All audio is generated locally (Web Audio API); no microphone is used and nothing is downloaded.
+6. All audio is bundled with the app or generated locally (Web Audio API); no microphone is used and nothing is downloaded.
 
 Restricted capability runFullTrust: standard for a Win32/Tauri desktop app packaged
 as MSIX. CACalm needs full-trust only to write its own settings file under
@@ -126,7 +141,7 @@ as MSIX. CACalm needs full-trust only to write its own settings file under
 ## 5. Checklist order in Partner Center
 
 1. Pricing and availability — ✅ Complete
-2. Packages — ✅ Complete (Fathforce.CACalm_1.1.13.0_x64.msix, Validated)
+2. Packages — unggah Fathforce.CACalm_1.1.14.0_x64.msix
 3. Properties — isi tabel bagian 1
 4. Age ratings — bagian 2
 5. Store listings — bagian 3 (EN + ID, upload screenshots)
@@ -173,9 +188,9 @@ How to test:
 1. Launch CACalm — the Sounds tab opens with 8 scene cards, 5 immersive modes and a grid of 40 sound tiles.
 2. Click any sound tile (e.g. Rain) to play; drag the volume slider on the tile. Several sounds can play together.
 3. Focus tab — start the Pomodoro timer (25/5). Breathe guide is in the same area (4-7-8 breathing).
-4. Home — click an IMMERSIVE MODES card (e.g. Romantic) for a full-screen scene with sound, light and a timer; Esc exits.
+4. Home — click an IMMERSIVE MODES card (e.g. Romantic) for a full-screen scene with sound, light and a timer; Esc exits. The Screen test card there opens the display and speaker test.
 5. Settings — tray mode, global shortcuts (Ctrl+Alt+C / Ctrl+Alt+L), theme, backup export/import.
-6. All audio is generated locally with the Web Audio API; no microphone is used and nothing is downloaded.
+6. All audio is bundled with the app or generated locally with the Web Audio API; no microphone is used and nothing is downloaded.
 
 runFullTrust is the standard capability for MSIX-packaged Win32 (Tauri) desktop apps; used only for the app's own settings file under %APPDATA% and its tray icon / global shortcuts.
 ```
