@@ -31,6 +31,9 @@ tauri-plugin-process = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+# Native TLS like ureq below, so no second TLS stack is linked.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy"] }
 # Only used by the opt-in update check (src/updates.rs).
 ureq = { version = "3", default-features = false, features = ["native-tls", "json"] }
 
@@ -43,6 +46,8 @@ cpal.workspace = true
 webview2-com = "0.39"
 windows-core = "0.62"
 windows = { version = "0.62", features = [
+    "ApplicationModel",
+    "ApplicationModel_Activation",
     "Foundation",
     "Media",
     "Win32_Foundation",

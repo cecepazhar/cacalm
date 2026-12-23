@@ -157,7 +157,7 @@ Paste into the "Why do you need the runFullTrust capability, and how will it be 
 >
 > It is used only for:
 > - Reading and writing the app's own settings and backup file under %APPDATA%\Fathforce\CACalm (mixer settings, saved mixes, shortcuts).
-> - Managing its system tray icon, single-instance behaviour, and global keyboard shortcuts (Ctrl+Alt+C start/pause focus timer, Ctrl+Alt+L open app) through the Windows shell.
+> - Managing its system tray icon, single-instance behaviour, optional start at sign-in (StartupTask, off by default), and global keyboard shortcuts (Ctrl+Alt+C start/pause focus timer, Ctrl+Alt+L open app) through the Windows shell.
 > - Running its normal desktop window (WebView2) as a classic Win32 app.
 >
 > CACalm does not access other user files, does not request administrator rights, makes no network connections, and collects no personal data.

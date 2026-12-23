@@ -17,6 +17,7 @@ pub fn browser_args(app: &tauri::App) -> Option<String> {
 
 /// `splash_window`: splash berjalan di jendela terpisah, jadi jendela utama dibuat
 /// tersembunyi dan baru tampil saat splash selesai (lihat `splash.rs`).
+/// Hal yang sama berlaku saat CACalm dibuka otomatis ketika login (`autostart.rs`).
 /// Tanpa splash, jendela utama langsung ditampilkan dan overlay in-page jadi fallback.
 #[cfg(desktop)]
 pub fn create_main_window(app: &tauri::App, splash_window: bool) -> tauri::Result<WebviewWindow> {

@@ -20,7 +20,7 @@
   import { getLocale, setLocale, t } from '$lib/i18n/index.svelte';
   import { getMixer, initMixer, togglePlay, toggleMasterMute } from '$lib/stores/mixer.svelte';
   import { initTimer, toggleTimer, resetTimer, skipPhase } from '$lib/stores/timer.svelte';
-  import { APP_VERSION, openExternal } from '$lib/brand';
+  import { APP_VERSION } from '$lib/brand';
   import { openSupportDialog } from '$lib/stores/support.svelte';
   import { finishBoot } from '$lib/boot';
 
@@ -231,7 +231,7 @@
         {#if updates.available}
           <button
             type="button"
-            onclick={() => updates.available && void openExternal(updates.available.url)}
+            onclick={() => goto('/settings#updates')}
             class="block text-left text-[11px] leading-snug font-medium text-[var(--ca-brand)] hover:underline"
           >
             {t('updates.available', { version: updates.available.version })}

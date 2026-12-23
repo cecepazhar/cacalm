@@ -9,9 +9,10 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap2="http://schemas.microsoft.com/appx/manifest/uap/windows10/2"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
-  IgnorableNamespaces="uap uap2 uap3 rescap uap10">
+  IgnorableNamespaces="uap uap2 uap3 desktop rescap uap10">
 
   <Identity
     Name="__PKG_NAME__"
@@ -48,6 +49,13 @@
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#09090B" />
       </uap:VisualElements>
+      <Extensions>
+        <!-- "Start with the computer": off until the user turns it on in Settings.
+             TaskId is used in crates/calm-app/src/autostart.rs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="CACalm.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="CACalmStartup" Enabled="false" DisplayName="CACalm" />
+        </desktop:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

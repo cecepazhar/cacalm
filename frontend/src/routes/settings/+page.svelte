@@ -6,7 +6,7 @@
   import { getProfile, setName } from '$lib/stores/profile.svelte';
   import { exportBackup, pickBackup, restoreBackup, type Backup } from '$lib/backup';
   import { showToast } from '$lib/toast';
-  import { checkNow, getUpdates, setAutoCheck } from '$lib/stores/updates.svelte';
+  import { checkNow, getUpdates, installUpdate, setAutoCheck } from '$lib/stores/updates.svelte';
   import { openExternal } from '$lib/brand';
   import { isTauri } from '$lib/env';
   import { t, getLocale, setLocale } from '$lib/i18n/index.svelte';
@@ -52,6 +52,8 @@
     shortcut_open_app: 'Ctrl+Alt+L',
   });
   let isLoaded = $state(false);
+  /** Null while unknown or unsupported. 'blocked' = turned off in Windows itself. */
+  let autostart = $state<'on' | 'off' | 'blocked' | null>(null);
 
   onMount(() => {
     let unlisten: (() => void) | undefined;
@@ -69,6 +71,7 @@
       } finally {
         isLoaded = true;
       }
+      autostart = await invoke<typeof autostart>('autostart_status').catch(() => null);
       unlisten = await listen<{ tray_enabled: boolean; shortcuts_enabled: boolean }>('settings-updated', (event) => {
         settings.tray_enabled = event.payload.tray_enabled;
         settings.shortcuts_enabled = event.payload.shortcuts_enabled;
@@ -93,6 +96,18 @@
     settings.tray_enabled = !settings.tray_enabled;
     settings.minimize_to_tray = settings.tray_enabled;
     await saveSettings();
+  }
+
+  async function toggleAutostart() {
+    const on = autostart !== 'on';
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      autostart = await invoke<typeof autostart>('set_autostart', { on });
+      if (on === (autostart === 'on')) showToast(t('settings.saveSuccess'), 'success');
+    } catch (e) {
+      console.error('Failed to change autostart:', e);
+      showToast(t('settings.saveFailed'), 'error');
+    }
   }
 
   async function toggleShortcuts() {
@@ -236,6 +251,25 @@
       </p>
     </section>
 
+    {#if autostart}
+      <!-- Start with the computer -->
+      <section class="calm-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          {@render header('power', t('autostart.title'), t('autostart.desc'))}
+          {@render toggle(autostart === 'on', toggleAutostart, t('autostart.title'))}
+        </div>
+        <p class="text-xs text-[var(--ca-text-secondary)]" aria-live="polite">
+          {#if autostart === 'blocked'}
+            {t('autostart.blocked')}
+          {:else if autostart === 'off'}
+            {t('autostart.off')}
+          {:else}
+            {settings.tray_enabled ? t('autostart.onTray') : t('autostart.onWindow')}
+          {/if}
+        </p>
+      </section>
+    {/if}
+
     <!-- Shortcuts -->
     <section class="calm-card p-5 space-y-4">
       <div class="flex items-center justify-between gap-4">
@@ -272,19 +306,24 @@
 
   {#if updates.supported}
     <!-- New versions (opt-in, the only feature that uses the internet) -->
-    <section class="calm-card p-5 space-y-4">
+    <section id="updates" class="calm-card p-5 space-y-4">
       {@render header('download', t('updates.title'), t('updates.desc'))}
       <div class="flex items-center justify-between gap-4 rounded-xl bg-[var(--ca-surface-subtle)]/50 px-4 py-3">
         <span class="text-sm">{t('updates.auto')}</span>
         {@render toggle(updates.auto, () => setAutoCheck(!updates.auto), t('updates.auto'))}
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" onclick={() => void checkNow()} disabled={updates.status === 'checking'} class="rounded-xl px-4 py-2 text-sm font-semibold border border-[var(--ca-border)] hover:bg-[var(--ca-surface-subtle)]/60 disabled:opacity-50">
+        <button type="button" onclick={() => void checkNow()} disabled={updates.status === 'checking' || updates.installing} class="rounded-xl px-4 py-2 text-sm font-semibold border border-[var(--ca-border)] hover:bg-[var(--ca-surface-subtle)]/60 disabled:opacity-50">
           {updates.status === 'checking' ? t('updates.checking') : t('updates.now')}
         </button>
         <span class="text-sm text-[var(--ca-text-secondary)]" aria-live="polite">
           {#if updates.available}
             {t('updates.available', { version: updates.available.version })}
+            {#if updates.installing}
+              {updates.percent === null ? t('updates.preparing') : updates.percent < 100 ? t('updates.downloading', { percent: updates.percent }) : t('updates.installing')}
+            {:else if updates.available.installable}
+              <button type="button" class="ml-1 font-semibold text-[var(--ca-brand)] hover:underline" onclick={() => void installUpdate()}>{t('updates.install')}</button>
+            {/if}
             <button type="button" class="ml-1 font-semibold text-[var(--ca-brand)] hover:underline" onclick={() => updates.available && void openExternal(updates.available.url)}>{t('updates.open')}</button>
           {:else if updates.status === 'current'}
             {t('updates.current')}
@@ -293,6 +332,9 @@
           {/if}
         </span>
       </div>
+      {#if updates.installFailed}
+        <p class="text-xs text-[var(--ca-danger)]" role="alert">{t('updates.installFailed')}</p>
+      {/if}
       <p class="text-xs text-[var(--ca-text-muted)]">{t('updates.note')}</p>
     </section>
   {/if}

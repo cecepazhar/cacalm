@@ -205,7 +205,14 @@ pub fn ready(app: &AppHandle) {
     if std::env::var_os("CACALM_SPLASH_DEBUG").is_some() {
         eprintln!("splash_ready: diterima");
     }
-    if let Some(st) = app.try_state::<SplashState>() {
+    if crate::autostart::start_hidden() {
+        // Started at login: the page is loaded, the window waits in the tray.
+        if let Some(main) = app.get_webview_window("main")
+            && !main.is_visible().unwrap_or(true)
+        {
+            crate::memory::on_hidden(&main);
+        }
+    } else if let Some(st) = app.try_state::<SplashState>() {
         st.ready.store(true, std::sync::atomic::Ordering::SeqCst);
     } else {
         show_main(app);

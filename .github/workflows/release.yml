@@ -9,6 +9,12 @@
 # private, add a repository secret `CAUI_TOKEN` (fine-grained, read-only
 # "Contents" access to caui).
 
+# Automatic updates: when `plugins.updater.pubkey` in tauri.conf.json is set, the Windows
+# installer and the AppImage are also signed with the secrets TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and `latest.json` is attached to the release.
+# Set both up once with tools/setup-updater-key.ps1. Installed copies see the update as
+# soon as the draft release is published.
+
 name: Release
 
 on:
@@ -30,6 +36,7 @@ jobs:
             platform: windows-latest
             rust_targets: ''
             args: '--bundles nsis'
+            updater: 'true'
           - name: macOS (Apple Silicon)
             platform: macos-latest
             rust_targets: aarch64-apple-darwin
@@ -42,6 +49,7 @@ jobs:
             platform: ubuntu-22.04
             rust_targets: ''
             args: '--bundles deb,appimage'
+            updater: 'true'
     runs-on: ${{ matrix.platform }}
 
     steps:
@@ -56,6 +64,14 @@ jobs:
           repository: cecepazhar/caui
           path: caui
           token: ${{ secrets.CAUI_TOKEN || github.token }}
+
+      - name: Check versions and prepare updater packages
+        working-directory: cacalm
+        shell: bash
+        run: node tools/prepare-release.mjs
+        env:
+          UPDATER_PACKAGES: ${{ matrix.updater }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
       - name: Install Linux system dependencies
         if: startsWith(matrix.platform, 'ubuntu')
@@ -89,6 +105,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: cacalm
           tauriScript: npx --prefix frontend tauri
