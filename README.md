@@ -50,7 +50,8 @@ Free calm & focus soundscapes for Windows, macOS and Linux — made by
 - **My Sounds**: import your own MP3, WAV, FLAC or OGG files and layer them in
 - **Background playback**: closing the window keeps CACalm playing in the system tray
 - **Media keys** (Windows): play/pause from the keyboard, a headset or the media flyout
-- **New version check**: optional and off by default (not in the Microsoft Store version)
+- **Start with the computer**: optional; CACalm waits quietly in the system tray
+- **Updates**: an optional version check, off by default. The Windows installer version and the AppImage can install the new version themselves (the Microsoft Store version is updated by the Store)
 - **No account, no ads, no telemetry.** English and Bahasa Indonesia, light and dark themes
 
 ## Download
@@ -82,6 +83,29 @@ frontend/node_modules/.bin/tauri build --bundles nsis   # Windows installer only
 
 Installers for all three platforms are built by the
 [`Release` workflow](.github/workflows/release.yml) when a `v*` tag is pushed.
+
+## Automatic updates
+
+Publishing a release is what reaches users; a plain `git push` does not.
+
+| Installed from | How it is updated |
+|---|---|
+| Windows `setup.exe`, Linux `.AppImage` | In the app: Settings → New versions → Install & restart |
+| Microsoft Store | By the Store, after a new MSIX is submitted and certified |
+| Portable zip, `.deb`, `.rpm`, macOS `.dmg` | The app links to the release page |
+
+One-time setup, on the maintainer's computer: `tools/setup-updater-key.ps1` creates the
+signing key, stores it in GitHub Actions secrets and writes the public key to
+`tauri.conf.json`. **Back up the key and its password**: without them, installed copies can
+no longer be updated automatically.
+
+For each release:
+
+1. Raise the version in `Cargo.toml`, `crates/calm-app/tauri.conf.json` and
+   `frontend/package.json`, then push the tag `vX.Y.Z`.
+2. If you code-sign, run the *Sign Windows release assets* workflow while the release is
+   still a draft. Changing an installer in any other way invalidates its update signature.
+3. Test the draft, then publish it.
 
 ## Architecture
 

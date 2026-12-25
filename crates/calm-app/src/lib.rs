@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
+pub mod autostart;
 pub mod commands;
 pub mod splash;
 pub mod window;
@@ -45,6 +46,16 @@ pub fn quit_app<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     app.exit(0);
 }
 
+/// Remembers size, position and maximized state. First launch uses tauri.conf.json
+/// (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
+/// has painted, so the user never sees a blank WebView. FULLSCREEN is excluded:
+/// full screen belongs to an open mode, never to the next launch.
+#[cfg(desktop)]
+pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
+    use tauri_plugin_window_state::StateFlags;
+    StateFlags::all() & !StateFlags::VISIBLE & !StateFlags::FULLSCREEN
+}
+
 /// Tauri managed state — holds the live engine instances and app settings.
 pub struct AppState {
     pub timer: Mutex<PomodoroTimer>,
@@ -85,20 +96,20 @@ pub fn run() {
             .plugin(tauri_plugin_process::init())
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             // A second launch focuses the running CACalm instead of starting another audio engine.
-            .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-                open_main_window(app);
+            .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+                if !autostart::is_login_launch(&args) {
+                    open_main_window(app);
+                }
             }))
-            // Remembers size, position and maximized state. First launch uses tauri.conf.json
-            // (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
-            // has painted, so the user never sees a blank WebView. FULLSCREEN is excluded:
-            // full screen belongs to an open mode, never to the next launch.
+            .plugin(
+                tauri_plugin_autostart::Builder::new()
+                    .arg(autostart::LAUNCH_ARG)
+                    .build(),
+            )
+            .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(
                 tauri_plugin_window_state::Builder::default()
-                    .with_state_flags(
-                        tauri_plugin_window_state::StateFlags::all()
-                            & !tauri_plugin_window_state::StateFlags::VISIBLE
-                            & !tauri_plugin_window_state::StateFlags::FULLSCREEN,
-                    )
+                    .with_state_flags(window_state_flags())
                     // Jendela splash tidak boleh mengubah/menyimpan state jendela utama.
                     .with_denylist(&[splash::LABEL])
                     .build(),
@@ -139,15 +150,22 @@ pub fn run() {
                     .unwrap_or_default()
             };
 
-            // Splash lebih dulu (muncul lebih cepat), lalu jendela utama yang tetap
-            // tersembunyi sampai splash selesai atau batas maksimal tercapai.
-            let splash_window = splash::create(app);
-            let main_window = window::create_main_window(app, splash_window)?;
-            media::install(&main_window);
-
-            if let Err(e) = tray::setup_tray(handle, &settings) {
+            let tray = tray::setup_tray(handle, &settings);
+            if let Err(e) = &tray {
                 eprintln!("Failed to setup system tray: {e}");
             }
+
+            // Started at login: stay in the tray, without splash or window.
+            #[cfg(desktop)]
+            let hidden = autostart::init(tray.is_ok() && settings.tray_enabled);
+            #[cfg(not(desktop))]
+            let hidden = false;
+
+            // Splash lebih dulu (muncul lebih cepat), lalu jendela utama yang tetap
+            // tersembunyi sampai splash selesai atau batas maksimal tercapai.
+            let splash_window = hidden || splash::create(app);
+            let main_window = window::create_main_window(app, splash_window)?;
+            media::install(&main_window);
 
             if let Err(e) = shortcuts::register_global_shortcuts(handle, &settings) {
                 eprintln!("Failed to register global shortcuts: {e}");
@@ -220,6 +238,9 @@ pub fn run() {
             media::media_update,
             updates::update_check_supported,
             updates::check_for_update,
+            updates::install_update,
+            autostart::autostart_status,
+            autostart::set_autostart,
             commands::app_quit,
             commands::system_power,
             commands::window_attention,

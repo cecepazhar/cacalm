@@ -55,7 +55,10 @@ Add-AppxPackage packaging\msix\CACalm_1.1.14.0_x64.msix
 - **WebView2** — the Evergreen Runtime is not a framework package, so there is no
   `PackageDependency` to declare; Windows 11 ships it and Windows 10 receives it via
   Windows Update. No WebView2 bootstrapper runs in the MSIX build.
-- **Updater** — CACalm has no Tauri updater; Store updates are handled by the Store.
+- **Updater** — the in-app update check and installer are switched off in the MSIX package
+  (`updates.rs`); Store updates are handled by the Store.
+- **Start with the computer** — MSIX apps use the `StartupTask` in the manifest
+  (`autostart.rs`). It is off until the user turns it on in CACalm's Settings.
 - **Data dir** — `%APPDATA%\Fathforce\CACalm` (shared with the NSIS build). MSIX
   installs into `WindowsApps` (read-only), so nothing may be written next to the exe.
 - **Do not** submit the NSIS `.exe` to the Store — Store MSI/EXE uploads require a
