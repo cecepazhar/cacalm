@@ -82,17 +82,28 @@
       </div>
     </div>
     <div class="border-t border-[var(--ca-border)]/60 pt-4">
-      <div class="calm-label">{t('about.founderLabel')}</div>
-      <div class="text-sm font-semibold mt-1">{BRAND.founder}</div>
-      <div class="text-xs text-[var(--ca-text-muted)]">{t('about.founderRole')}</div>
-      <div class="flex flex-wrap gap-2 mt-2">
-        <button type="button" onclick={() => openExternal(BRAND.founderUrl)} class={linkBtn}>
-          cecepazhar.com
-          <Icon name="external" size={13} />
-        </button>
-        <button type="button" onclick={() => openExternal(`mailto:${BRAND.founderEmail}`)} class={linkBtn}>
-          {BRAND.founderEmail}
-        </button>
+      <div class="flex items-start gap-4">
+        <img
+          src="/founder.png"
+          alt={BRAND.founder}
+          width="80"
+          height="80"
+          class="w-20 h-20 shrink-0 rounded-full object-cover bg-[var(--ca-brand)]/10 border border-[var(--ca-border)]"
+        />
+        <div class="min-w-0">
+          <div class="calm-label">{t('about.founderLabel')}</div>
+          <div class="text-sm font-semibold mt-1">{BRAND.founder}</div>
+          <div class="text-xs text-[var(--ca-text-muted)]">{t('about.founderRole')}</div>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" onclick={() => openExternal(BRAND.founderUrl)} class={linkBtn}>
+              cecepazhar.com
+              <Icon name="external" size={13} />
+            </button>
+            <button type="button" onclick={() => openExternal(`mailto:${BRAND.founderEmail}`)} class={linkBtn}>
+              {BRAND.founderEmail}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="border-t border-[var(--ca-border)]/60 pt-4 flex flex-wrap items-center justify-between gap-3">
