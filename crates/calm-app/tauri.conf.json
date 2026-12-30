@@ -31,7 +31,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZGMkM5MzJCNEU1N0FDNzAKUldSd3JGZE9LNU1zYitycDZ2ODlEZ0dzMWwyVnRMeWVYQVZCcXpYcnFKR3JJenZsSkFpNm1HbUwK",
       "requireSignedVersion": true
     }
   },
