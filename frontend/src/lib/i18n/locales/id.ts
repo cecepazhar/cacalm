@@ -223,6 +223,14 @@ const id: Dictionary = {
     open: 'Lihat rilis',
     note: 'Hanya meminta daftar versi publik dari GitHub. Tidak ada yang diunduh otomatis.',
   },
+  autostart: {
+    title: 'Buka saat komputer menyala',
+    desc: 'Jalankan CACalm saat kamu masuk',
+    off: 'CACalm hanya terbuka saat kamu membukanya.',
+    onTray: 'CACalm berjalan diam di system tray. Tidak ada suara sampai kamu memilihnya.',
+    onWindow: 'Jendela CACalm terbuka saat kamu masuk. Aktifkan system tray agar berjalan diam.',
+    blocked: 'Dimatikan di Windows. Aktifkan CACalm di Setelan Windows > Aplikasi > Startup.',
+  },
   profile: {
     title: 'Nama kamu',
     desc: 'Dipakai untuk menyapamu di halaman Suara',

@@ -220,6 +220,14 @@ const en = {
     open: 'See release',
     note: 'Only asks GitHub for the public version list. Nothing is downloaded automatically.',
   },
+  autostart: {
+    title: 'Start with the computer',
+    desc: 'Open CACalm when you sign in',
+    off: 'CACalm only opens when you open it.',
+    onTray: 'CACalm starts quietly in the system tray. No sound plays until you choose one.',
+    onWindow: 'The CACalm window opens when you sign in. Turn on the system tray to start quietly.',
+    blocked: 'Turned off in Windows. Turn CACalm on in Windows Settings > Apps > Startup.',
+  },
   profile: {
     title: 'Your name',
     desc: 'Used to greet you on the Sounds page',

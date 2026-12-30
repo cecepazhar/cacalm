@@ -57,7 +57,7 @@ fn newest(releases: &[Release], current: &str) -> Option<UpdateInfo> {
 
 /// True when running from an MSIX package (Microsoft Store).
 #[cfg(windows)]
-fn is_store_package() -> bool {
+pub fn is_store_package() -> bool {
     use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
     use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
     let mut len = 0u32;
@@ -66,7 +66,7 @@ fn is_store_package() -> bool {
 }
 
 #[cfg(not(windows))]
-fn is_store_package() -> bool {
+pub fn is_store_package() -> bool {
     false
 }
 

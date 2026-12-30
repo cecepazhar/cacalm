@@ -52,6 +52,8 @@
     shortcut_open_app: 'Ctrl+Alt+L',
   });
   let isLoaded = $state(false);
+  /** Null while unknown or unsupported. 'blocked' = turned off in Windows itself. */
+  let autostart = $state<'on' | 'off' | 'blocked' | null>(null);
 
   onMount(() => {
     let unlisten: (() => void) | undefined;
@@ -69,6 +71,7 @@
       } finally {
         isLoaded = true;
       }
+      autostart = await invoke<typeof autostart>('autostart_status').catch(() => null);
       unlisten = await listen<{ tray_enabled: boolean; shortcuts_enabled: boolean }>('settings-updated', (event) => {
         settings.tray_enabled = event.payload.tray_enabled;
         settings.shortcuts_enabled = event.payload.shortcuts_enabled;
@@ -93,6 +96,18 @@
     settings.tray_enabled = !settings.tray_enabled;
     settings.minimize_to_tray = settings.tray_enabled;
     await saveSettings();
+  }
+
+  async function toggleAutostart() {
+    const on = autostart !== 'on';
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      autostart = await invoke<typeof autostart>('set_autostart', { on });
+      if (on === (autostart === 'on')) showToast(t('settings.saveSuccess'), 'success');
+    } catch (e) {
+      console.error('Failed to change autostart:', e);
+      showToast(t('settings.saveFailed'), 'error');
+    }
   }
 
   async function toggleShortcuts() {
@@ -235,6 +250,25 @@
         {settings.tray_enabled ? t('settings.trayOn') : t('settings.trayOff')}
       </p>
     </section>
+
+    {#if autostart}
+      <!-- Start with the computer -->
+      <section class="calm-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          {@render header('power', t('autostart.title'), t('autostart.desc'))}
+          {@render toggle(autostart === 'on', toggleAutostart, t('autostart.title'))}
+        </div>
+        <p class="text-xs text-[var(--ca-text-secondary)]" aria-live="polite">
+          {#if autostart === 'blocked'}
+            {t('autostart.blocked')}
+          {:else if autostart === 'off'}
+            {t('autostart.off')}
+          {:else}
+            {settings.tray_enabled ? t('autostart.onTray') : t('autostart.onWindow')}
+          {/if}
+        </p>
+      </section>
+    {/if}
 
     <!-- Shortcuts -->
     <section class="calm-card p-5 space-y-4">

@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
+pub mod autostart;
 pub mod commands;
 pub mod splash;
 pub mod window;
@@ -85,9 +86,16 @@ pub fn run() {
             .plugin(tauri_plugin_process::init())
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             // A second launch focuses the running CACalm instead of starting another audio engine.
-            .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-                open_main_window(app);
+            .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+                if !autostart::is_login_launch(&args) {
+                    open_main_window(app);
+                }
             }))
+            .plugin(
+                tauri_plugin_autostart::Builder::new()
+                    .arg(autostart::LAUNCH_ARG)
+                    .build(),
+            )
             // Remembers size, position and maximized state. First launch uses tauri.conf.json
             // (maximized). VISIBLE is excluded: the window stays hidden until the boot splash
             // has painted, so the user never sees a blank WebView. FULLSCREEN is excluded:
@@ -141,13 +149,23 @@ pub fn run() {
 
             // Splash lebih dulu (muncul lebih cepat), lalu jendela utama yang tetap
             // tersembunyi sampai splash selesai atau batas maksimal tercapai.
-            let splash_window = splash::create(app);
-            let main_window = window::create_main_window(app, splash_window)?;
-            media::install(&main_window);
-
-            if let Err(e) = tray::setup_tray(handle, &settings) {
+            let tray = tray::setup_tray(handle, &settings);
+            if let Err(e) = &tray {
                 eprintln!("Failed to setup system tray: {e}");
             }
+
+            // Started at login: stay in the tray, without splash or window.
+            #[cfg(desktop)]
+            let hidden = {
+                autostart::enable_by_default(handle);
+                autostart::init(tray.is_ok() && settings.tray_enabled)
+            };
+            #[cfg(not(desktop))]
+            let hidden = false;
+
+            let splash_window = hidden || splash::create(app);
+            let main_window = window::create_main_window(app, splash_window)?;
+            media::install(&main_window);
 
             if let Err(e) = shortcuts::register_global_shortcuts(handle, &settings) {
                 eprintln!("Failed to register global shortcuts: {e}");
@@ -220,6 +238,8 @@ pub fn run() {
             media::media_update,
             updates::update_check_supported,
             updates::check_for_update,
+            autostart::autostart_status,
+            autostart::set_autostart,
             commands::app_quit,
             commands::system_power,
             commands::window_attention,
