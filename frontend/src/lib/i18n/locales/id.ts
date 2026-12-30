@@ -1,3 +1,4 @@
+import donation from '../../donation.json';
 import type { Dictionary } from './en';
 
 const id: Dictionary = {
@@ -182,6 +183,8 @@ const id: Dictionary = {
     founderLabel: 'Founder',
     founderRole: 'Software Engineer & Technopreneur',
     support: 'Dukung Developer',
+    studioAbout: donation.about,
+    donationNote: donation.note,
     supportDesc: 'CACalm gratis selamanya. Jika bermanfaat, dukung pengembangannya.',
     repo: 'Kode sumber',
     soundsCount: '{{count}} suara',
@@ -190,9 +193,17 @@ const id: Dictionary = {
     title: 'Dukung CACalm',
     intro: 'CACalm gratis selamanya. Jika bermanfaat, kamu bisa mendukung pengembangannya di sini.',
     sociabuzz: 'Metode pembayaran lokal Indonesia',
-    sponsors: 'Bulanan atau sekali, dengan akun GitHub',
+    kofi: 'Dukungan sekali, internasional',
+    github: 'Bulanan atau sekali, dengan akun GitHub',
     paypal: 'Internasional, kartu atau saldo PayPal',
-    note: 'Tautan dibuka di browser. CACalm tidak pernah meminta data pembayaran.',
+    gcc: 'Bayar lewat Fathforce GCC',
+    show: 'Tampilkan',
+    hide: 'Tutup',
+    btc: 'Bitcoin (hanya jaringan BTC)',
+    copy: 'Salin alamat',
+    copied: 'Tersalin',
+    qris: 'Pindai dengan aplikasi apa pun yang mendukung QRIS',
+    note: 'Donasi bersifat sukarela dan tidak memberi fitur tambahan. CACalm tidak pernah meminta data pembayaran.',
   },
   lcd: {
     title: 'Test LCD',

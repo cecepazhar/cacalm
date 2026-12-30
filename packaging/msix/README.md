@@ -29,7 +29,7 @@ with Microsoft's `winapp` CLI (`winget install microsoft.winappcli`).
 PKG_NAME=12345CecepSaefulAzhar.CACalm
 PUBLISHER=CN=<guid from Partner Center>
 PUB_DISPLAY=Cecep Saeful Azhar Hidayat
-VERSION=1.1.13.0
+VERSION=1.1.14.0
 ```
 
 `VERSION` must be 4-part numeric and must increase for every Store upload.
@@ -47,7 +47,7 @@ packaging\msix\build_msix.bat --sign     :: dev-signed MSIX (for local install/t
 
 ```powershell
 winapp cert install packaging\msix\devcert.pfx   # admin, once
-Add-AppxPackage packaging\msix\CACalm_1.1.13.0_x64.msix
+Add-AppxPackage packaging\msix\CACalm_1.1.14.0_x64.msix
 ```
 
 ## Notes
@@ -58,7 +58,7 @@ Add-AppxPackage packaging\msix\CACalm_1.1.13.0_x64.msix
 - **Updater** — the in-app update check and installer are switched off in the MSIX package
   (`updates.rs`); Store updates are handled by the Store.
 - **Start with the computer** — MSIX apps use the `StartupTask` in the manifest
-  (`autostart.rs`). It is off until the user turns it on in CACalm's Settings.
+  (`autostart.rs`). It is on by default; the user can turn it off in CACalm's Settings.
 - **Data dir** — `%APPDATA%\Fathforce\CACalm` (shared with the NSIS build). MSIX
   installs into `WindowsApps` (read-only), so nothing may be written next to the exe.
 - **Do not** submit the NSIS `.exe` to the Store — Store MSI/EXE uploads require a

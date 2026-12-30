@@ -1,8 +1,11 @@
-//! "Start with the computer": off by default, switched in Settings.
+//! "Start with the computer": on by default, switched in Settings.
 //!
 //! Installer, portable, Linux and macOS copies use tauri-plugin-autostart, which adds
 //! `LAUNCH_ARG`. The Microsoft Store package may not write the `Run` registry key, so it
 //! uses the StartupTask declared in packaging/msix/appxmanifest.template.xml instead.
+//!
+//! The Store package is enabled by the manifest; other copies enable themselves once, on
+//! their first run, so a later "off" is never overridden.
 //!
 //! A login launch stays in the tray: no splash and no window until the user opens it.
 
@@ -51,6 +54,32 @@ fn show_once_path() -> Option<std::path::PathBuf> {
 pub fn set_show_once(on: bool) {
     if let Some(path) = show_once_path() {
         let _ = if on { std::fs::write(path, "") } else { std::fs::remove_file(path) };
+    }
+}
+
+/// Marks that the default has been applied to this user.
+const DEFAULT_APPLIED_FILE: &str = "autostart-default-applied";
+
+/// Turns autostart on once for installer, portable, Linux and macOS copies. Debug builds
+/// are skipped so a development run never registers itself.
+#[cfg(desktop)]
+pub fn enable_by_default(app: &tauri::AppHandle) {
+    use tauri_plugin_autostart::ManagerExt;
+    if cfg!(debug_assertions) || crate::updates::is_store_package() {
+        return;
+    }
+    let Ok(dir) = calm_core::paths::app_data_dir() else {
+        return;
+    };
+    let marker = dir.join(DEFAULT_APPLIED_FILE);
+    if marker.exists() {
+        return;
+    }
+    match app.autolaunch().enable() {
+        Ok(()) => {
+            let _ = std::fs::write(marker, "");
+        }
+        Err(e) => eprintln!("Failed to enable autostart: {e}"),
     }
 }
 

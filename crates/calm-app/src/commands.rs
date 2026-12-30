@@ -569,9 +569,11 @@ pub fn set_sound_playing(playing: bool) {
 /// Only links owned by the author may be opened from the UI.
 const ALLOWED_URLS: &[&str] = &[
     "https://github.com/cecepazhar",
-    "https://github.com/sponsors/cecepazhar",
     "https://sociabuzz.com/cecepazhar",
-    "https://paypal.me/cecepazhar",
+    "https://ko-fi.com/cecepazhar",
+    "https://github.com/sponsors/cecepazhar",
+    "https://www.paypal.com/paypalme/cecepazhar",
+    "https://gcc.fathforce.com/pay/cecepazhar/support",
     "https://www.fathforce.com",
     "https://www.cecepazhar.com",
     "mailto:hi@cecepazhar.com",
@@ -632,9 +634,12 @@ mod tests {
         assert!(super::is_allowed_url("https://github.com/cecepazhar/cacalm"));
         assert!(super::is_allowed_url("https://github.com/sponsors/cecepazhar"));
         assert!(super::is_allowed_url("https://sociabuzz.com/cecepazhar"));
-        assert!(super::is_allowed_url("https://paypal.me/cecepazhar"));
-        assert!(!super::is_allowed_url("https://paypal.me/someone-else"));
+        assert!(super::is_allowed_url("https://ko-fi.com/cecepazhar"));
+        assert!(super::is_allowed_url("https://www.paypal.com/paypalme/cecepazhar"));
+        assert!(!super::is_allowed_url("https://www.paypal.com/paypalme/someone-else"));
         assert!(!super::is_allowed_url("https://sociabuzz.com/cecepazharX"));
+        assert!(super::is_allowed_url("https://gcc.fathforce.com/pay/cecepazhar/support"));
+        assert!(!super::is_allowed_url("https://gcc.fathforce.com/pay/someone-else/support"));
         assert!(!super::is_allowed_url("https://evil.example.com"));
         assert!(!super::is_allowed_url("https://github.com/cecepazharX/evil"));
         assert!(!super::is_allowed_url("https://github.com/cecepazhar/x\"&calc"));

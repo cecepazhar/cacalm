@@ -50,7 +50,7 @@ Free calm & focus soundscapes for Windows, macOS and Linux — made by
 - **My Sounds**: import your own MP3, WAV, FLAC or OGG files and layer them in
 - **Background playback**: closing the window keeps CACalm playing in the system tray
 - **Media keys** (Windows): play/pause from the keyboard, a headset or the media flyout
-- **Start with the computer**: optional; CACalm waits quietly in the system tray
+- **Start with the computer**: on by default, can be turned off in Settings; CACalm waits quietly in the system tray
 - **Updates**: an optional version check, off by default. The Windows installer version and the AppImage can install the new version themselves (the Microsoft Store version is updated by the Store)
 - **No account, no ads, no telemetry.** English and Bahasa Indonesia, light and dark themes
 
@@ -99,7 +99,7 @@ signing key, stores it in GitHub Actions secrets and writes the public key to
 `tauri.conf.json`. **Back up the key and its password**: without them, installed copies can
 no longer be updated automatically.
 
-For each release:
+For each release (built by GitHub Actions; for a local build see [scripts/RILIS.md](scripts/RILIS.md)):
 
 1. Raise the version in `Cargo.toml`, `crates/calm-app/tauri.conf.json` and
    `frontend/package.json`, then push the tag `vX.Y.Z`.

@@ -50,10 +50,10 @@
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#09090B" />
       </uap:VisualElements>
       <Extensions>
-        <!-- "Start with the computer": off until the user turns it on in Settings.
+        <!-- "Start with the computer": on by default, the user can turn it off in Settings.
              TaskId is used in crates/calm-app/src/autostart.rs. -->
         <desktop:Extension Category="windows.startupTask" Executable="CACalm.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="CACalmStartup" Enabled="false" DisplayName="CACalm" />
+          <desktop:StartupTask TaskId="CACalmStartup" Enabled="true" DisplayName="CACalm" />
         </desktop:Extension>
       </Extensions>
     </Application>

@@ -157,7 +157,10 @@ pub fn run() {
 
             // Started at login: stay in the tray, without splash or window.
             #[cfg(desktop)]
-            let hidden = autostart::init(tray.is_ok() && settings.tray_enabled);
+            let hidden = {
+                autostart::enable_by_default(handle);
+                autostart::init(tray.is_ok() && settings.tray_enabled)
+            };
             #[cfg(not(desktop))]
             let hidden = false;
 
