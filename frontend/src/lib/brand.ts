@@ -1,3 +1,5 @@
+import donation from './donation.json';
+
 declare const __APP_VERSION__: string;
 
 export const APP_VERSION: string = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
@@ -16,12 +18,18 @@ export const BRAND = {
   profileUrl: 'https://github.com/cecepazhar',
 } as const;
 
-/** Ways to support the author. Every URL must also be allowed in commands.rs (ALLOWED_URLS). */
-export const SUPPORT_LINKS = [
-  { id: 'sociabuzz', name: 'Sociabuzz', icon: 'heart', url: 'https://sociabuzz.com/cecepazhar' },
-  { id: 'sponsors', name: 'GitHub Sponsors', icon: 'github', url: 'https://github.com/sponsors/cecepazhar' },
-  { id: 'paypal', name: 'PayPal', icon: 'coffee', url: 'https://paypal.me/cecepazhar' },
-] as const;
+/** Copy of the shared donation data; update the file, never retype its links here. */
+export const DONATION = donation;
+
+const LINK_ICONS: Record<string, string> = { sociabuzz: 'heart', kofi: 'coffee', github: 'github', paypal: 'external', gcc: 'heart' };
+
+/** One button per donation link. Every URL must also be allowed in commands.rs (ALLOWED_URLS). */
+export const SUPPORT_LINKS = donation.links.map((l) => ({
+  id: l.id,
+  name: l.label,
+  url: l.url,
+  icon: LINK_ICONS[l.id] ?? 'heart',
+}));
 
 /** Opens an author-owned link in the system browser (desktop) or a new tab (web). */
 export async function openExternal(url: string) {

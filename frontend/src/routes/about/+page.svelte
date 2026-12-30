@@ -3,7 +3,7 @@
   import Logo from '$lib/components/Logo.svelte';
   import { t } from '$lib/i18n/index.svelte';
   import { SOUNDS } from '$lib/audio/catalog';
-  import { APP_VERSION, BRAND, openExternal } from '$lib/brand';
+  import { APP_VERSION, BRAND, DONATION, openExternal } from '$lib/brand';
   import { openSupportDialog } from '$lib/stores/support.svelte';
 
   const features = [
@@ -66,7 +66,6 @@
     {/each}
   </section>
 
-  <div class="grid gap-5 xl:grid-cols-2">
   <section class="calm-card p-5 space-y-4">
     <div>
       <div class="calm-label">{t('about.madeBy')}</div>
@@ -75,34 +74,50 @@
           <div class="text-lg font-semibold">{BRAND.company}</div>
           <div class="text-xs text-[var(--ca-text-muted)]">{t('about.studioDesc')}</div>
         </div>
-        <button type="button" onclick={() => openExternal(BRAND.companyUrl)} class={linkBtn}>
-          fathforce.com
-          <Icon name="external" size={13} />
-        </button>
+      </div>
+      <p class="text-sm leading-relaxed text-[var(--ca-text-secondary)] mt-3">
+        {t('about.studioAbout')}
+      </p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        {#each DONATION.sites as site (site)}
+          <button type="button" onclick={() => openExternal(site)} class={linkBtn}>
+            {site.replace('https://www.', '')}
+            <Icon name="external" size={13} />
+          </button>
+        {/each}
       </div>
     </div>
+    <div class="border-t border-[var(--ca-border)]/60 pt-4 space-y-3">
+      <p class="text-sm text-[var(--ca-text-secondary)]">{t('about.supportDesc')}</p>
+      <p class="text-xs text-[var(--ca-text-muted)]">{t('about.donationNote')}</p>
+      <button
+        type="button"
+        onclick={openSupportDialog}
+        class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold bg-rose-500 text-white hover:brightness-110"
+      >
+        <Icon name="heart" size={15} />
+        {t('about.support')}
+      </button>
+    </div>
     <div class="border-t border-[var(--ca-border)]/60 pt-4">
-      <div class="flex items-start gap-4">
+      <div class="flex items-center gap-4">
         <img
-          src="/founder.png"
-          alt={BRAND.founder}
+          src="/avatar.png"
+          alt={DONATION.founder.name}
           width="80"
           height="80"
-          class="w-20 h-20 shrink-0 rounded-full object-cover bg-[var(--ca-brand)]/10 border border-[var(--ca-border)]"
+          class="w-20 h-20 shrink-0 rounded-full object-cover bg-white border border-[var(--ca-border)]"
         />
         <div class="min-w-0">
-          <div class="calm-label">{t('about.founderLabel')}</div>
-          <div class="text-sm font-semibold mt-1">{BRAND.founder}</div>
-          <div class="text-xs text-[var(--ca-text-muted)]">{t('about.founderRole')}</div>
-          <div class="flex flex-wrap gap-2 mt-2">
-            <button type="button" onclick={() => openExternal(BRAND.founderUrl)} class={linkBtn}>
-              cecepazhar.com
-              <Icon name="external" size={13} />
-            </button>
-            <button type="button" onclick={() => openExternal(`mailto:${BRAND.founderEmail}`)} class={linkBtn}>
-              {BRAND.founderEmail}
-            </button>
-          </div>
+          <div class="text-sm font-semibold">{DONATION.founder.name}</div>
+          <div class="text-xs text-[var(--ca-text-muted)]">{DONATION.founder.title}</div>
+          <button
+            type="button"
+            onclick={() => openExternal(`mailto:${BRAND.founderEmail}`)}
+            class="{linkBtn} mt-2"
+          >
+            {BRAND.founderEmail}
+          </button>
         </div>
       </div>
     </div>
@@ -117,22 +132,4 @@
       </button>
     </div>
   </section>
-
-
-
-  <section class="rounded-2xl border border-rose-500/25 bg-rose-500/5 p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-rose-500/15 text-rose-500 shrink-0">
-      <Icon name="heart" size={18} />
-    </span>
-    <p class="flex-1 text-sm text-[var(--ca-text-secondary)]">{t('about.supportDesc')}</p>
-    <button
-      type="button"
-      onclick={openSupportDialog}
-      class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold bg-rose-500 text-white hover:brightness-110"
-    >
-      <Icon name="heart" size={15} />
-      {t('about.support')}
-    </button>
-  </section>
-  </div>
 </div>
