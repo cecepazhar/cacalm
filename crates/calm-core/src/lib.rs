@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod library;
 pub mod preset;
+pub mod remote;
 pub mod timer;
 pub mod paths;
 

@@ -1,7 +1,26 @@
 use calm_core::{PomodoroTimer, PresetManager, SoundLibrary};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
+
+use calm_core::remote::{self, Remote};
+
+/// The remote address among the launch arguments: `None` for an ordinary launch,
+/// `Some(None)` for a `cacalm:` address that is not one of ours.
+fn remote_request(args: &[String]) -> Option<Option<Remote>> {
+    args.iter()
+        .skip(1)
+        .find(|a| a.to_ascii_lowercase().starts_with(remote::SCHEME))
+        .map(|a| remote::parse(a))
+}
+
+/// Set when CACalm was started by `cacalm://play`; the page takes it once it can play.
+static PLAY_ON_START: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+fn take_remote_play() -> bool {
+    PLAY_ON_START.swap(false, Ordering::SeqCst)
+}
 
 pub mod autostart;
 pub mod commands;
@@ -96,9 +115,22 @@ pub fn run() {
             .plugin(tauri_plugin_process::init())
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             // A second launch focuses the running CACalm instead of starting another audio engine.
+            // It also carries `cacalm://play` and `pause`, which leave the window alone.
             .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-                if !autostart::is_login_launch(&args) {
-                    open_main_window(app);
+                if autostart::is_login_launch(&args) {
+                    return;
+                }
+                match remote_request(&args) {
+                    None => open_main_window(app),
+                    Some(Some(Remote::Open)) => open_main_window(app),
+                    Some(Some(Remote::Play)) => {
+                        let _ = app.emit("media-button", "play");
+                    }
+                    Some(Some(Remote::Pause)) => {
+                        let _ = app.emit("media-button", "pause");
+                    }
+                    // An address we do not know does nothing.
+                    Some(None) => {}
                 }
             }))
             .plugin(
@@ -140,6 +172,11 @@ pub fn run() {
         .manage(AppState::new())
         .manage(native_out::NativeOut::default())
         .setup(|app| {
+            let launch: Vec<String> = std::env::args().collect();
+            PLAY_ON_START.store(
+                remote_request(&launch) == Some(Some(Remote::Play)),
+                Ordering::SeqCst,
+            );
             let handle = app.handle();
             let settings = {
                 let state = handle.state::<AppState>();
@@ -205,6 +242,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            take_remote_play,
             commands::get_timer_snapshot,
             commands::timer_pause,
             commands::timer_resume,

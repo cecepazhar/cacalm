@@ -533,6 +533,10 @@ export function initMixer() {
       void listen<string>('media-button', ({ payload }) => {
         if (payload === 'play' && !state.playing) play();
         else if (payload === 'pause' && state.playing) pause();
+      }).then(async () => {
+        // Started by cacalm://play: begin the last mix now that events are heard.
+        const { invoke } = await import('@tauri-apps/api/core');
+        if (await invoke<boolean>('take_remote_play')) play();
       });
     });
   }

@@ -55,6 +55,9 @@
         <desktop:Extension Category="windows.startupTask" Executable="CACalm.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="CACalmStartup" Enabled="true" DisplayName="CACalm" />
         </desktop:Extension>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="cacalm" />
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
